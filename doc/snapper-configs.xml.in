@@ -200,8 +200,10 @@
 	  <para>Defines how many important snapshots the number cleanup
 	  algorithm should keep. Important snapshots have important=yes in the
 	  userdata. The youngest important snapshots will be kept.</para>
-	  <para>The number of normal and important snapshots are counted
-	  independently.</para>
+	  <para>The youngest NUMBER_LIMIT snapshots are always kept. Additionally,
+	  up to NUMBER_LIMIT_IMPORTANT of the youngest important snapshots are
+	  kept, even beyond NUMBER_LIMIT. Important snapshots among the youngest
+	  NUMBER_LIMIT count toward both limits.</para>
 	  <para>Default value is &quot;10&quot;.</para>
 	  <para>New in version 0.1.8.</para>
 	</listitem>
