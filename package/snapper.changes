@@ -4,6 +4,8 @@ Fri Dec 04 14:10:00 CET 2026 - Asish Kumar <officialasishkumar@gmail.com>
 - handle character and block devices, FIFOs and sockets in
   undochange and in the btrfs comparison of snapshots
   (gh#openSUSE/snapper#184)
+- report and undo changes of the device number of character and
+  block devices
 
 -------------------------------------------------------------------
 Fri Dec 04 10:00:00 UTC 2026 - Dhananjay Aggarwal <dhananjayaggarwal6561@gmail.com>
