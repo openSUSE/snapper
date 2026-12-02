@@ -57,6 +57,9 @@ main()
     run_command("chown nobody socket-pre");
     run_command("chmod 0600 socket-pre");
 
+    run_command("mknod character c 1 7");
+    run_command("chown nobody character");
+
     first_snapshot();
 
     run_command("rm character-pre block-pre fifo-pre socket-pre");
@@ -68,9 +71,13 @@ main()
     run_command("mkfifo directory-post/fifo-post");
     create_socket("directory-post/socket-post");
 
+    run_command("rm character");
+    run_command("mknod character c 1 8");
+    run_command("chown nobody character");
+
     second_snapshot();
 
-    check_undo_statistics(4, 0, 5);
+    check_undo_statistics(4, 1, 5);
 
     undo();
 
@@ -80,6 +87,7 @@ main()
 
     check_device("character-pre", S_IFCHR, 1, 3);
     check_device("block-pre", S_IFBLK, 7, 42);
+    check_device("character", S_IFCHR, 1, 7);
 
     cleanup();
 

@@ -571,6 +571,14 @@ namespace snapper
 			else if (!createLink(fs.st_uid, fs.st_gid))
 			    return false;
 		    } break;
+
+		    case S_IFCHR:
+		    case S_IFBLK: {
+			if (!deleteAllTypes())
+			    return false;
+			else if (!createSpecialFile(fs.st_mode, fs.st_rdev, fs.st_uid, fs.st_gid))
+			    return false;
+		    } break;
 		}
 	    }
 
