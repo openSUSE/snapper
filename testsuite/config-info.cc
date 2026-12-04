@@ -99,6 +99,12 @@ BOOST_AUTO_TEST_CASE(range_values)
     BOOST_CHECK_THROW(config_info.set_value("NUMBER_LIMIT", ""), InvalidConfigdataException);
     BOOST_CHECK_THROW(config_info.set_value("NUMBER_LIMIT", "15-"), InvalidConfigdataException);
     BOOST_CHECK_THROW(config_info.set_value("NUMBER_LIMIT", "-40"), InvalidConfigdataException);
+    BOOST_CHECK_THROW(config_info.set_value("NUMBER_LIMIT", "50-25"), InvalidConfigdataException);
+    BOOST_CHECK_THROW(config_info.set_value("TIMELINE_LIMIT_DAILY", "10-5"), InvalidConfigdataException);
+
+    config_info.set_value("NUMBER_LIMIT", "30-30");
+    BOOST_CHECK(config_info.get_value("NUMBER_LIMIT", tmp_string));
+    BOOST_CHECK_EQUAL(tmp_string, "30-30");
 }
 
 
