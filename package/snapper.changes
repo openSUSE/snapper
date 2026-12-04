@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Fri Dec 04 10:00:00 UTC 2026 - Dhananjay Aggarwal <dhananjayaggarwal6561@gmail.com>
+
+- reject limit ranges with min bigger than max in set-config
+  (gh#openSUSE/snapper#1243)
+
+-------------------------------------------------------------------
 Thu Nov 26 08:50:00 UTC 2026 - Rithull Raj Kallat <rithullkallat@opensuse.org>
 
 - install missing systemd timer and service units and helpers in
