@@ -88,9 +88,20 @@ namespace snapper
 	bool
 	check_range(const string& value)
 	{
-	    static const regex range_regex("[0-9]+(-[0-9]+)?");
+	    static const regex range_regex("([0-9]+)(-([0-9]+))?");
 
-	    return regex_match(value, range_regex);
+	    smatch match;
+	    if (!regex_match(value, match, range_regex))
+		return false;
+
+	    if (!match[3].matched)
+		return true;
+
+	    unsigned long long v1, v2;
+	    match[1].str() >> v1;
+	    match[3].str() >> v2;
+
+	    return v1 <= v2;
 	}
 
 
