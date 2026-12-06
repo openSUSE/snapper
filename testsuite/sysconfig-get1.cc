@@ -73,3 +73,23 @@ BOOST_AUTO_TEST_CASE(sysconfig_set1)
     s.save();
     BOOST_CHECK_EQUAL(system("diff -u sysconfig-set1.txt sysconfig-set1.txt.tmp"), 0);
 }
+
+
+BOOST_AUTO_TEST_CASE(sysconfig_set2)
+{
+    system("cp sysconfig-set1.txt sysconfig-set2.txt.tmp");
+
+    {
+	SysconfigFile s("sysconfig-set2.txt.tmp");
+	s.set_value("K2", vector<string>({ "c:\\io.sys", "one word", "a\\ b" }));
+	BOOST_CHECK_EQUAL(s.get_all_values()["K2"], "c:\\\\io.sys one\\ word a\\\\\\ b");
+	s.save();
+    }
+
+    SysconfigFile s("sysconfig-set2.txt.tmp");
+
+    vector<string> tmp_vector;
+
+    BOOST_CHECK(s.get_value("K2", tmp_vector));
+    BOOST_CHECK_EQUAL(boost::join(tmp_vector, "-"), "c:\\io.sys-one word-a\\ b");
+}
