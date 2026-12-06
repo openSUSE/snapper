@@ -1095,7 +1095,7 @@ namespace snapper
 	{
 	    if (it != values.begin())
 		tmp.append(" ");
-	    tmp.append(boost::replace_all_copy(*it, " ", "\\ "));
+	    tmp.append(boost::replace_all_copy(boost::replace_all_copy(*it, "\\", "\\\\"), " ", "\\ "));
 	}
 	set_value(key, tmp);
     }
