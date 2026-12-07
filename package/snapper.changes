@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Sun Dec 06 10:00:00 UTC 2026 - Dhananjay Aggarwal <dhananjayaggarwal6561@gmail.com>
+
+- escape backslashes when writing list values to sysconfig files
+  (gh#openSUSE/snapper#1245)
+
+-------------------------------------------------------------------
 Fri Dec 04 10:00:00 UTC 2026 - Dhananjay Aggarwal <dhananjayaggarwal6561@gmail.com>
 
 - reject limit ranges with min bigger than max in set-config
