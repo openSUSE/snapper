@@ -60,6 +60,11 @@ namespace snapper
 	explicit DeleteSnapshotFailedException() : Exception("delete snapshot failed") {}
     };
 
+    struct LockedSnapshotException : public Exception
+    {
+	explicit LockedSnapshotException() : Exception("snapshot locked") {}
+    };
+
 
     struct IsSnapshotMountedFailedException : public Exception
     {
@@ -100,6 +105,7 @@ namespace snapper
 	const string& getDescription() const { return description; }
 	const string& getCleanup() const { return cleanup; }
 	const map<string, string>& getUserdata() const { return userdata; }
+	bool isLocked() const { return locked; }
 
 	string snapshotDir() const;
 
@@ -164,6 +170,7 @@ namespace snapper
 	string description;	// likely empty for type=POST
 	string cleanup;
 	map<string, string> userdata;
+	bool locked = false;
 
 	mutable bool mount_checked = false;
 	mutable bool mount_user_request = false;
@@ -289,6 +296,7 @@ namespace snapper
 	iterator createHelper(Snapshot& snapshot, const_iterator parent, bool empty, Plugins::Report& report);
 
 	void modifySnapshot(iterator snapshot, const SMD& smd, Plugins::Report& report);
+	void setSnapshotLocked(iterator snapshot, bool locked);
 
 	void deleteSnapshot(iterator snapshot, Plugins::Report& report);
 

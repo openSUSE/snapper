@@ -24,6 +24,8 @@
 
 #include "proxy-snbk.h"
 
+#include <algorithm>
+
 
 namespace snapper
 {
@@ -46,16 +48,25 @@ namespace snapper
     void SnbkCleanable::delete_snapshots(vector<ProxySnapshots::iterator> snapshots,
                                          bool verbose, Plugins::Report& report) const
     {
+	vector<TheBigThings::iterator> targets;
 	for (ProxySnapshots::iterator proxy_it : snapshots)
 	{
+	    if (find_if(targets.begin(), targets.end(), [proxy_it](TheBigThings::iterator it) {
+		    return it->num == proxy_it->getNum(); }) != targets.end())
+		continue;
+
 	    TheBigThings::iterator it = the_big_things.find(proxy_it->getNum());
 	    if (it == the_big_things.end())
 	    {
 		SN_THROW(Exception(_("Cannot find the snapshot to delete.")));
 	    }
-
-	    it->remove(backup_config, verbose);
+	    if (proxy_it->isLocked() || it->isLocked(backup_config))
+		SN_THROW(LockedSnapshotException());
+	    targets.push_back(it);
 	}
+
+	for (TheBigThings::iterator it : targets)
+	    it->remove(backup_config, verbose);
     }
 
 

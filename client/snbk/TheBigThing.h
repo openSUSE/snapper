@@ -90,6 +90,7 @@ namespace snapper
 	void restore(const BackupConfig& backup_config, TheBigThings& the_big_things, bool quiet);
 
 	void remove(const BackupConfig& backup_config, bool quiet);
+	bool isLocked(const BackupConfig& backup_config);
 
 	unsigned int num;
 
@@ -172,7 +173,7 @@ namespace snapper
 	void transfer(const BackupConfig& backup_config, bool quiet, bool verbose);
 	void restore(const BackupConfig& backup_config, bool quiet, bool verbose);
 
-	void remove(const BackupConfig& backup_config, bool quiet, bool verbose);
+	void remove(const BackupConfig& backup_config, bool quiet, bool verbose, bool skip_locked = false);
 
 	typedef vector<TheBigThing>::iterator iterator;
 	typedef vector<TheBigThing>::const_iterator const_iterator;

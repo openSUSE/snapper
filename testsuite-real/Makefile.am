@@ -15,7 +15,7 @@ test_SCRIPTS = run-all setup-and-run-all
 
 test_PROGRAMS = simple1 permissions1 permissions2 permissions3 owner1 owner2	\
 	owner3 directory1 missing-directory1 error1 error2 error4 ug-tests	\
-	ascii-file
+	ascii-file snapshot-lock
 
 if ENABLE_BTRFS
 test_PROGRAMS += test-btrfsutils
@@ -26,6 +26,16 @@ test_PROGRAMS += xattrs1 xattrs2 xattrs3 xattrs4
 endif
 
 simple1_SOURCES = simple1.cc common.h common.cc
+
+snapshot_lock_SOURCES = snapshot-lock.cc common.h common.cc \
+	../client/snbk/CmdMetaParse.cc ../client/snbk/CmdMetaParse.h \
+	../client/snbk/Shell.cc ../client/snbk/Shell.h ../client/misc.cc ../client/misc.h \
+	../client/cleanup.cc ../client/cleanup.h
+snapshot_lock_CPPFLAGS = $(AM_CPPFLAGS) $(DBUS_CFLAGS) $(CRYPTO_CFLAGS) $(XML2_CFLAGS)
+
+snapshot_lock_LDADD = ../client/proxy/libproxy.la ../client/proxy/libclient.la \
+	../client/utils/libutils.la ../dbus/libdbus.la ../snapper/libsnapper.la \
+	$(CRYPTO_LIBS) $(XML2_LIBS)
 
 permissions1_SOURCES = permissions1.cc common.h common.cc
 permissions2_SOURCES = permissions2.cc common.h common.cc

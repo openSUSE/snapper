@@ -245,6 +245,13 @@ namespace snapper
 
 
     void
+    Snapper::setSnapshotLocked(Snapshots::iterator snapshot, bool locked)
+    {
+	snapshots.setSnapshotLocked(snapshot, locked);
+    }
+
+
+    void
     Snapper::deleteSnapshot(Snapshots::iterator snapshot, Plugins::Report& report)
     {
 	snapshots.deleteSnapshot(snapshot, report);
@@ -494,10 +501,13 @@ namespace snapper
 	bool timeline_create = false;
 	snapper->getConfigInfo().get_value(KEY_TIMELINE_CREATE, timeline_create);
 
+	Snapshots& snapshots = snapper->getSnapshots();
+	for (Snapshots::const_iterator it = snapshots.begin(); it != snapshots.end(); ++it)
+	    if (!it->isCurrent() && it->isLocked())
+		SN_THROW(LockedSnapshotException());
+
 	Plugins::delete_config(Plugins::Stage::PRE_ACTION, snapper->subvolumeDir(), snapper->getFilesystem(),
 			       report);
-
-	Snapshots& snapshots = snapper->getSnapshots();
 
 	Snapshots::const_iterator default_snapshot = snapshots.getDefault();
 	Snapshots::const_iterator active_snapshot = snapshots.getActive();
