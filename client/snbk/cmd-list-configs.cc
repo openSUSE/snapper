@@ -1,5 +1,5 @@
 /*
- * Copyright (c) [2024-2025] SUSE LLC
+ * Copyright (c) [2024-2026] SUSE LLC
  *
  * All Rights Reserved.
  *
@@ -54,8 +54,10 @@ namespace snapper
 	enum class Column
 	{
 	    NAME, CONFIG, TARGET_MODE, AUTOMATIC, TARGET_PATH, SSH_HOST,
-	    SSH_USER, SSH_PORT, SSH_IDENTITY, TARGET_BTRFS_BIN, TARGET_LS_BIN,
-	    TARGET_MKDIR_BIN, TARGET_RM_BIN, TARGET_RMDIR_BIN
+	    SSH_USER, SSH_PORT, SSH_IDENTITY, SOURCE_BTRFS_BIN, SOURCE_CAT_BIN,
+	    SOURCE_MKDIR_BIN, SOURCE_SNAPPER_BIN, TARGET_BTRFS_BIN,
+	    TARGET_CAT_BIN, TARGET_LS_BIN, TARGET_MKDIR_BIN, TARGET_RM_BIN,
+	    TARGET_RMDIR_BIN
 	};
 
 
@@ -91,8 +93,23 @@ namespace snapper
 		case Column::SSH_IDENTITY:
 		    return Cell(_("SSH Identity"), Id::SSH_IDENTITY);
 
+		case Column::SOURCE_BTRFS_BIN:
+		    return Cell(_("Source btrfs bin"));
+
+		case Column::SOURCE_CAT_BIN:
+		    return Cell(_("Source cat bin"));
+
+		case Column::SOURCE_MKDIR_BIN:
+		    return Cell(_("Source mkdir bin"));
+
+		case Column::SOURCE_SNAPPER_BIN:
+		    return Cell(_("Source snapper bin"));
+
 		case Column::TARGET_BTRFS_BIN:
 		    return Cell(_("Target btrfs bin"));
+
+		case Column::TARGET_CAT_BIN:
+		    return Cell(_("Target cat bin"));
 
 		case Column::TARGET_LS_BIN:
 		    return Cell(_("Target ls Bin"));
@@ -152,8 +169,23 @@ namespace snapper
 			return nullptr;
 		    return backup_config.ssh_identity;
 
+		case Column::SOURCE_BTRFS_BIN:
+		    return backup_config.source_btrfs_bin;
+
+		case Column::SOURCE_CAT_BIN:
+		    return backup_config.source_cat_bin;
+
+		case Column::SOURCE_MKDIR_BIN:
+		    return backup_config.source_mkdir_bin;
+
+		case Column::SOURCE_SNAPPER_BIN:
+		    return backup_config.source_snapper_bin;
+
 		case Column::TARGET_BTRFS_BIN:
 		    return backup_config.target_btrfs_bin;
+
+		case Column::TARGET_CAT_BIN:
+		    return backup_config.target_cat_bin;
 
 		case Column::TARGET_LS_BIN:
 		    return backup_config.target_ls_bin;
@@ -288,10 +320,11 @@ namespace snapper
 	    Column::SSH_USER, Column::SSH_PORT, Column::SSH_IDENTITY };
 
 	const vector<Column> all_columns = { Column::NAME, Column::CONFIG, Column::TARGET_MODE,
-	    Column::AUTOMATIC, Column::TARGET_PATH, Column::SSH_HOST,
-	    Column::SSH_USER, Column::SSH_PORT, Column::SSH_IDENTITY, Column::TARGET_BTRFS_BIN,
-	    Column::TARGET_LS_BIN, Column::TARGET_MKDIR_BIN, Column::TARGET_RM_BIN,
-	    Column::TARGET_RMDIR_BIN
+	    Column::AUTOMATIC, Column::TARGET_PATH, Column::SSH_HOST, Column::SSH_USER,
+	    Column::SSH_PORT, Column::SSH_IDENTITY, Column::SOURCE_BTRFS_BIN,
+	    Column::SOURCE_CAT_BIN, Column::SOURCE_MKDIR_BIN, Column::SOURCE_SNAPPER_BIN,
+	    Column::TARGET_BTRFS_BIN, Column::TARGET_CAT_BIN, Column::TARGET_LS_BIN,
+	    Column::TARGET_MKDIR_BIN, Column::TARGET_RM_BIN, Column::TARGET_RMDIR_BIN
 	};
 
 	switch (global_options.output_format())
@@ -315,8 +348,9 @@ namespace snapper
 
     const vector<string> EnumInfo<Column>::names({
 	"name", "config", "target-mode", "automatic", "target-path", "ssh-host",
-	"ssh-user", "ssh-port", "ssh-identity", "target-btrfs-bin", "target-ls-bin",
-	"target-mkdir-bin", "target-rm-bin", "target-rmdir-bin"
+	"ssh-user", "ssh-port", "ssh-identity", "source-btrfs-bin", "source-cat-bin",
+	"source-mkdir-bin", "source-snapper-bin", "target-btrfs-bin", "target-cat-bin",
+	"target-ls-bin", "target-mkdir-bin", "target-rm-bin", "target-rmdir-bin"
     });
 
 }
