@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2025-07-22 15:00+0000\n"
 "Last-Translator: Julia Faltenbacher <julia.faltenbacher@suse.com>\n"
 "Language-Team: Turkish <https://l10n.opensuse.org/projects/snapper/master/tr/>\n"
@@ -410,6 +410,9 @@ msgstr ""
 msgid "--read-write"
 msgstr ""
 
+msgid "--recursive"
+msgstr ""
+
 msgid "--root, -r <path>"
 msgstr ""
 
@@ -459,6 +462,9 @@ msgid "Active snapshot is already default snapshot."
 msgstr ""
 
 msgid "Allow to abbreviate table columns."
+msgstr ""
+
+msgid "Also undo changes of files below the given directories."
 msgstr ""
 
 #, c-format
@@ -572,15 +578,15 @@ msgid "Command 'get-config' does not take arguments."
 msgstr "'yapılandırmayı-listele' komutu argüman almamaktadır."
 
 #, fuzzy
-msgid "Command 'help' does not take arguments."
-msgstr "'yardım komutu' argüman almamaktadır."
-
-#, fuzzy
 msgid "Command 'list' does not take arguments."
 msgstr "'listele' komutu argüman almamaktadır."
 
 #, fuzzy
 msgid "Command 'list-configs' does not take arguments."
+msgstr "'yapılandırmayı-listele' komutu argüman almamaktadır."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "'yapılandırmayı-listele' komutu argüman almamaktadır."
 
 #, fuzzy
@@ -809,6 +815,9 @@ msgid "Failed to parse number."
 msgstr "%s oluşturma başarısız oldu"
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr ""
+
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr ""
 
 #, c-format
@@ -1325,6 +1334,18 @@ msgstr "'%u' anlık görüntüsü bulunamadı."
 msgid "Source State"
 msgstr ""
 
+msgid "Source btrfs bin"
+msgstr ""
+
+msgid "Source cat bin"
+msgstr ""
+
+msgid "Source mkdir bin"
+msgstr ""
+
+msgid "Source snapper bin"
+msgstr ""
+
 #, fuzzy
 msgid "Subvolume"
 msgstr "Arkases"
@@ -1361,6 +1382,9 @@ msgid "Target State"
 msgstr ""
 
 msgid "Target btrfs bin"
+msgstr ""
+
+msgid "Target cat bin"
 msgstr ""
 
 msgid "Target ls Bin"
@@ -1593,6 +1617,10 @@ msgstr "kullanım: yakalayıcı  [--global-options] <command> [--command-options
 
 msgid "yes"
 msgstr "evet"
+
+#, fuzzy
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "'yardım komutu' argüman almamaktadır."
 
 #, fuzzy
 #~ msgid "Failed to compute checksum."

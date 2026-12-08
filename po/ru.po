@@ -3,17 +3,15 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-10-15 16:13+0000\n"
 "Last-Translator: Andrei Stepanov <adem4ik@gmail.com>\n"
-"Language-Team: Russian <https://l10n.opensuse.org/projects/snapper/master/"
-"ru/>\n"
+"Language-Team: Russian <https://l10n.opensuse.org/projects/snapper/master/ru/>\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
-"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 "X-Generator: Weblate 2026.10.1\n"
 
 msgid "\tsnapper cleanup <cleanup-algorithm>"
@@ -357,6 +355,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <путь>"
 
@@ -405,6 +407,9 @@ msgstr "Активный снимок уже является снимком п�
 
 msgid "Allow to abbreviate table columns."
 msgstr "Разрешить аббревиатуры в столбцах таблицы."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -500,13 +505,14 @@ msgstr "Команде 'diff' нужен хотя бы один аргумент
 msgid "Command 'get-config' does not take arguments."
 msgstr "Команде 'get-config' не нужны аргументы."
 
-msgid "Command 'help' does not take arguments."
-msgstr "Команде 'help' не нужны аргументы."
-
 msgid "Command 'list' does not take arguments."
 msgstr "Команде 'list' не нужны аргументы."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "Команде 'list-configs' не нужны аргументы."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "Команде 'list-configs' не нужны аргументы."
 
 msgid "Command 'modify' needs at least one argument."
@@ -706,6 +712,10 @@ msgid "Failed to parse number."
 msgstr "Не удалось разобрать число."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr "Не удалось разобрать атрибут даты из `info.xml`"
+
+#, fuzzy
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr "Не удалось разобрать атрибут даты из `info.xml`"
 
 #, c-format
@@ -1178,6 +1188,22 @@ msgstr "Снимок с номером %d не найден."
 msgid "Source State"
 msgstr "Состояние источника"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "Цель: бинарный файл btrfs"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "Путь источника"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "Цель: бинарный файл mkdir"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "Состояние источника"
+
 msgid "Subvolume"
 msgstr "Субтом"
 
@@ -1212,6 +1238,10 @@ msgstr "Состояние цели"
 
 msgid "Target btrfs bin"
 msgstr "Цель: бинарный файл btrfs"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "Цель: бинарный файл rm"
 
 msgid "Target ls Bin"
 msgstr "Цель ls Bin"
@@ -1427,6 +1457,9 @@ msgstr "Использование: snbk [--глобальные-опции] <к
 msgid "yes"
 msgstr "да"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "Команде 'help' не нужны аргументы."
+
 #~ msgid "Failed to compute checksum."
 #~ msgstr "Не удалось вычислить контрольную сумму."
 
@@ -1439,9 +1472,6 @@ msgstr "да"
 #, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "Несоответствие пути между исходным путём конфигурации backup-config и подтомом конфигурации snapper ('%s' против '%s')."
-
-#~ msgid "Source Path"
-#~ msgstr "Путь источника"
 
 #~ msgid "Target findmnt Bin"
 #~ msgstr "Цель: бинарный файл findmnt"

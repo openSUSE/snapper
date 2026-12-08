@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: snapper\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-02-24 18:04+0000\n"
 "Last-Translator: Peter Andreasen <noesgaard@gmail.com>\n"
 "Language-Team: Danish <https://l10n.opensuse.org/projects/snapper/master/da/>\n"
@@ -367,6 +367,9 @@ msgstr ""
 msgid "--read-write"
 msgstr ""
 
+msgid "--recursive"
+msgstr ""
+
 msgid "--root, -r <path>"
 msgstr ""
 
@@ -416,6 +419,9 @@ msgid "Active snapshot is already default snapshot."
 msgstr ""
 
 msgid "Allow to abbreviate table columns."
+msgstr ""
+
+msgid "Also undo changes of files below the given directories."
 msgstr ""
 
 #, c-format
@@ -519,13 +525,14 @@ msgstr "Kommandoen \"diff\" kræver mindst ét argument."
 msgid "Command 'get-config' does not take arguments."
 msgstr "Kommandoen \"get-config\" tager ikke argumenter."
 
-msgid "Command 'help' does not take arguments."
-msgstr "Kommandoen \"help\" tager ikke argumenter."
-
 msgid "Command 'list' does not take arguments."
 msgstr "Kommandoen \"list\" tager ikke argumenter."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "Kommandoen \"list-configs\" tager ikke argumenter."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "Kommandoen \"list-configs\" tager ikke argumenter."
 
 msgid "Command 'modify' needs at least one argument."
@@ -743,6 +750,9 @@ msgid "Failed to parse number."
 msgstr "kunne ikke oprette %s"
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr ""
+
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr ""
 
 #, c-format
@@ -1253,6 +1263,18 @@ msgstr "Øjebliksbillede nummer %d blev ikke fundet."
 msgid "Source State"
 msgstr ""
 
+msgid "Source btrfs bin"
+msgstr ""
+
+msgid "Source cat bin"
+msgstr ""
+
+msgid "Source mkdir bin"
+msgstr ""
+
+msgid "Source snapper bin"
+msgstr ""
+
 msgid "Subvolume"
 msgstr "Underdiskområde"
 
@@ -1290,6 +1312,9 @@ msgid "Target State"
 msgstr ""
 
 msgid "Target btrfs bin"
+msgstr ""
+
+msgid "Target cat bin"
 msgstr ""
 
 msgid "Target ls Bin"
@@ -1518,6 +1543,9 @@ msgstr "brug: snapper [--globale-tilvalg] <kommando> [--kommando-tilvalg] [komma
 
 msgid "yes"
 msgstr ""
+
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "Kommandoen \"help\" tager ikke argumenter."
 
 #, fuzzy
 #~ msgid "Failed to compute checksum."

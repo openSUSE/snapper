@@ -5,11 +5,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-11-21 02:13+0000\n"
 "Last-Translator: Ville Aakko <ville.aakko@gmail.com>\n"
-"Language-Team: Finnish <https://l10n.opensuse.org/projects/snapper/master/"
-"fi/>\n"
+"Language-Team: Finnish <https://l10n.opensuse.org/projects/snapper/master/fi/>\n"
 "Language: fi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -360,6 +359,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <sijainti>"
 
@@ -409,6 +412,9 @@ msgstr "Aktiivinen tilannekuva on jo oletus."
 
 msgid "Allow to abbreviate table columns."
 msgstr "Lyhentää taulukon sarakkeita."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -509,13 +515,14 @@ msgstr "”diff”-komento vaatii vähintään yhden parametrin."
 msgid "Command 'get-config' does not take arguments."
 msgstr "”get-config”-komento ei hyväksy parametreja."
 
-msgid "Command 'help' does not take arguments."
-msgstr "”help”-komento ei hyväksy parametreja."
-
 msgid "Command 'list' does not take arguments."
 msgstr "”list”-komento ei hyväksy parametreja."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "”list-configs”-komento ei hyväksy parametreja."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "”list-configs”-komento ei hyväksy parametreja."
 
 msgid "Command 'modify' needs at least one argument."
@@ -718,6 +725,9 @@ msgid "Failed to parse number."
 msgstr "Lukua ei voitu jäsentää."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr ""
+
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr ""
 
 #, c-format
@@ -1191,6 +1201,20 @@ msgstr "Tilannekuvaa %d ei löytynyt."
 msgid "Source State"
 msgstr "Lähteen tila"
 
+msgid "Source btrfs bin"
+msgstr ""
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "Lähdepolku"
+
+msgid "Source mkdir bin"
+msgstr ""
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "Lähteen tila"
+
 msgid "Subvolume"
 msgstr "Alitaltio"
 
@@ -1225,6 +1249,10 @@ msgstr "Kohteen tila"
 
 msgid "Target btrfs bin"
 msgstr ""
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "Kohteen polku"
 
 #, fuzzy
 msgid "Target ls Bin"
@@ -1442,6 +1470,9 @@ msgstr "käyttö: snbk [--global-options] <komento> [komennon-parametrit]"
 msgid "yes"
 msgstr "kyllä"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "”help”-komento ei hyväksy parametreja."
+
 #, fuzzy
 #~ msgid "Failed to compute checksum."
 #~ msgstr "Lukua ei voitu jäsentää."
@@ -1453,9 +1484,6 @@ msgstr "kyllä"
 #, fuzzy, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "Sijaintiristiriita backup-configin ja configin välillä."
-
-#~ msgid "Source Path"
-#~ msgstr "Lähdepolku"
 
 #~ msgid ""
 #~ "\t--columns <columns>\t\tColumns to show separated by comma.\n"

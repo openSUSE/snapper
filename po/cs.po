@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2025-07-22 14:59+0000\n"
 "Last-Translator: Julia Faltenbacher <julia.faltenbacher@suse.com>\n"
 "Language-Team: Czech <https://l10n.opensuse.org/projects/snapper/master/cs/>\n"
@@ -362,6 +362,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <cesta>"
 
@@ -410,6 +414,9 @@ msgstr "Aktivní snímek je již výchozí snímek."
 
 msgid "Allow to abbreviate table columns."
 msgstr "Umožní zkrátit sloupce tabulky."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -511,13 +518,14 @@ msgstr "Příkaz 'diff' vyžaduje alespoň jeden parametr."
 msgid "Command 'get-config' does not take arguments."
 msgstr "Příkaz 'get-config' nepřijímá žádné parametry."
 
-msgid "Command 'help' does not take arguments."
-msgstr "Příkaz 'help' nepřijímá žádné parametry."
-
 msgid "Command 'list' does not take arguments."
 msgstr "Příkaz 'list' nepřijímá žádné parametry."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "Příkaz 'list-configs' nepřijímá žádné parametry."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "Příkaz 'list-configs' nepřijímá žádné parametry."
 
 msgid "Command 'modify' needs at least one argument."
@@ -737,6 +745,9 @@ msgid "Failed to parse number."
 msgstr "Chyba při analýze '%s'."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr ""
+
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr ""
 
 #, c-format
@@ -1228,6 +1239,18 @@ msgstr "Snímek '%u' nebyl nalezen."
 msgid "Source State"
 msgstr ""
 
+msgid "Source btrfs bin"
+msgstr ""
+
+msgid "Source cat bin"
+msgstr ""
+
+msgid "Source mkdir bin"
+msgstr ""
+
+msgid "Source snapper bin"
+msgstr ""
+
 msgid "Subvolume"
 msgstr "Podřízená jednotka"
 
@@ -1261,6 +1284,9 @@ msgid "Target State"
 msgstr ""
 
 msgid "Target btrfs bin"
+msgstr ""
+
+msgid "Target cat bin"
 msgstr ""
 
 msgid "Target ls Bin"
@@ -1487,6 +1513,9 @@ msgstr "Použití: snapper [--obecné-volby] <příkaz> [--volby-příkazu] [arg
 
 msgid "yes"
 msgstr "ano"
+
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "Příkaz 'help' nepřijímá žádné parametry."
 
 #, fuzzy
 #~ msgid "Failed to compute checksum."

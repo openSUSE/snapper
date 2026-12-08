@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-08-19 23:13+0000\n"
 "Last-Translator: Bone NI <bounkirdni@gmail.com>\n"
 "Language-Team: Lao <https://l10n.opensuse.org/projects/snapper/master/lo/>\n"
@@ -354,6 +354,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <ເສັ້ນທາງ>"
 
@@ -401,6 +405,9 @@ msgstr "ສະນັບຊັອດທີ່ໃຊ້ງານຢູ່ແມ່
 
 msgid "Allow to abbreviate table columns."
 msgstr "ອະນຸຍາດໃຫ້ຫຍໍ້ຊື່ຖັນໃນຕາຕະລາງ."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -500,13 +507,14 @@ msgstr "ຄຳສັ່ງ 'diff' ຕ້ອງການຢ່າງໜ້ອຍ�
 msgid "Command 'get-config' does not take arguments."
 msgstr "ຄຳສັ່ງ 'get-config' ບໍ່ຮັບອາຄິວເມນ."
 
-msgid "Command 'help' does not take arguments."
-msgstr "ຄຳສັ່ງ 'help' ບໍ່ຮັບອາຄິວເມນ."
-
 msgid "Command 'list' does not take arguments."
 msgstr "ຄຳສັ່ງ 'list' ບໍ່ຮັບອາຄິວເມນ."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "ຄຳສັ່ງ 'list-configs' ບໍ່ຮັບອາຄິວເມນ."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "ຄຳສັ່ງ 'list-configs' ບໍ່ຮັບອາຄິວເມນ."
 
 msgid "Command 'modify' needs at least one argument."
@@ -705,6 +713,9 @@ msgid "Failed to parse number."
 msgstr ""
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr ""
+
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr ""
 
 #, c-format
@@ -1172,6 +1183,22 @@ msgstr "ບໍ່ພົບສະນັບຊັອດໝາຍເລກ %d."
 msgid "Source State"
 msgstr "ສະຖານະຕົ້ນທາງ"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "Target btrfs bin"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "ສະຖານະຕົ້ນທາງ"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "Target mkdir bin"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "ສະຖານະຕົ້ນທາງ"
+
 msgid "Subvolume"
 msgstr "ຊັບວໍລຸມ (Subvolume)"
 
@@ -1206,6 +1233,10 @@ msgstr "ສະຖານະປາຍທາງ"
 
 msgid "Target btrfs bin"
 msgstr "Target btrfs bin"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "Target rm bin"
 
 msgid "Target ls Bin"
 msgstr "Target ls Bin"
@@ -1421,6 +1452,9 @@ msgstr "ວິທີໃຊ້: snbk [--ຕົວເລືອກທົ່ວໄ�
 
 msgid "yes"
 msgstr "ແມ່ນ"
+
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "ຄຳສັ່ງ 'help' ບໍ່ຮັບອາຄິວເມນ."
 
 #~ msgid "Invalid checksum output format."
 #~ msgstr "ຮູບແບບຜົນໄດ້ຮັບ checksum ບໍ່ຖືກຕ້ອງ."

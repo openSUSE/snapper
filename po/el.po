@@ -7,11 +7,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-10-26 20:13+0000\n"
 "Last-Translator: Efstathios Iosifidis <eiosifidis@gmail.com>\n"
-"Language-Team: Greek <https://l10n.opensuse.org/projects/snapper/master/el/>"
-"\n"
+"Language-Team: Greek <https://l10n.opensuse.org/projects/snapper/master/el/>\n"
 "Language: el\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -361,6 +360,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <διαδρομή>"
 
@@ -408,6 +411,9 @@ msgstr "Το ενεργό στιγμιότυπο είναι ήδη προεπι�
 
 msgid "Allow to abbreviate table columns."
 msgstr "Επιτρέπει τη συντομογραφία των στηλών του πίνακα."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -503,13 +509,14 @@ msgstr "Η ενολή 'diff' χρειάζεται τουλάχιστον μια 
 msgid "Command 'get-config' does not take arguments."
 msgstr "Η εντολή 'get-config' δεν δέχεται παραμέτρους."
 
-msgid "Command 'help' does not take arguments."
-msgstr "Η εντολή 'help' δεν δέχεται παραμέτρους."
-
 msgid "Command 'list' does not take arguments."
 msgstr "Η εντολή 'list' δεν δέχεται παραμέτρους."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "Η εντολή 'list-configs' δεν δέχεται παραμέτρους."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "Η εντολή 'list-configs' δεν δέχεται παραμέτρους."
 
 msgid "Command 'modify' needs at least one argument."
@@ -709,6 +716,10 @@ msgid "Failed to parse number."
 msgstr "Αποτυχία ανάλυσης αριθμού."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr "Αποτυχία ανάλυσης του γνωρίσματος ημερομηνίας από το `info.xml`"
+
+#, fuzzy
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr "Αποτυχία ανάλυσης του γνωρίσματος ημερομηνίας από το `info.xml`"
 
 #, c-format
@@ -1023,17 +1034,12 @@ msgstr "Εκτέλεση εντολής και δημιουργία προ κα�
 #, c-format
 msgid "Running cleanup failed for %d of %ld backup config."
 msgid_plural "Running cleanup failed for %d of %ld backup configs."
-msgstr[0] ""
-"Η εκτέλεση της εκκαθάρισης απέτυχε για %d από %ld ρύθμιση αντιγράφου "
-"ασφαλείας."
-msgstr[1] ""
-"Η εκτέλεση της εκκαθάρισης απέτυχε για %d από %ld ρυθμίσεις αντιγράφων "
-"ασφαλείας."
+msgstr[0] "Η εκτέλεση της εκκαθάρισης απέτυχε για %d από %ld ρύθμιση αντιγράφου ασφαλείας."
+msgstr[1] "Η εκτέλεση της εκκαθάρισης απέτυχε για %d από %ld ρυθμίσεις αντιγράφων ασφαλείας."
 
 #, c-format
 msgid "Running cleanup for backup config '%s' failed."
-msgstr ""
-"Η εκτέλεση εκκαθάρισης για τη ρύθμιση αντιγράφου ασφαλείας '%s' απέτυχε."
+msgstr "Η εκτέλεση εκκαθάρισης για τη ρύθμιση αντιγράφου ασφαλείας '%s' απέτυχε."
 
 #, c-format
 msgid "Running cleanup for backup config '%s'."
@@ -1184,6 +1190,22 @@ msgstr "Ο αριθμός στιγμιοτύπου %d δεν βρέθηκε."
 msgid "Source State"
 msgstr "Κατάσταση πηγής"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "Εκτελέσιμο btrfs στόχου"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "Διαδρομή πηγής"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "Εκτελέσιμο mkdir στόχου"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "Κατάσταση πηγής"
+
 msgid "Subvolume"
 msgstr "Υποτόμος"
 
@@ -1218,6 +1240,10 @@ msgstr "Κατάσταση στόχου"
 
 msgid "Target btrfs bin"
 msgstr "Εκτελέσιμο btrfs στόχου"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "Εκτελέσιμο rm στόχου"
 
 msgid "Target ls Bin"
 msgstr "Εκτελέσιμο ls στόχου"
@@ -1433,6 +1459,9 @@ msgstr "χρήση: snbk [--γενικές-επιλογές] <εντολή> [ο�
 msgid "yes"
 msgstr "Ναι"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "Η εντολή 'help' δεν δέχεται παραμέτρους."
+
 #, fuzzy
 #~ msgid "Failed to compute checksum."
 #~ msgstr "Αποτυχία ανάλυσης αριθμού."
@@ -1444,9 +1473,6 @@ msgstr "Ναι"
 #, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "Ασυμφωνία διαδρομής μεταξύ της πηγής του backup-config και του υποτόμου της ρύθμισης snapper ('%s' έναντι '%s')."
-
-#~ msgid "Source Path"
-#~ msgstr "Διαδρομή πηγής"
 
 #~ msgid ""
 #~ "\t--columns <columns>\t\tColumns to show separated by comma.\n"

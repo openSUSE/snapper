@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: snapper\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-07-07 16:12+0000\n"
 "Last-Translator: Javier Llorente <javier@opensuse.org>\n"
 "Language-Team: Spanish <https://l10n.opensuse.org/projects/snapper/master/es/>\n"
@@ -358,6 +358,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <vía>"
 
@@ -406,6 +410,9 @@ msgstr "La instantánea activa ya es la instantánea por defecto."
 
 msgid "Allow to abbreviate table columns."
 msgstr "Permite abreviar las columnas de la tabla."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -506,13 +513,14 @@ msgstr "El comando 'diff' requiere al menos un argumento."
 msgid "Command 'get-config' does not take arguments."
 msgstr "El comando \"get-config\" no recibe argumentos."
 
-msgid "Command 'help' does not take arguments."
-msgstr "El comando 'help' no tiene argumentos."
-
 msgid "Command 'list' does not take arguments."
 msgstr "El comando 'list' no tiene argumentos."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "El comando 'list-configs' no tiene argumentos."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "El comando 'list-configs' no tiene argumentos."
 
 msgid "Command 'modify' needs at least one argument."
@@ -733,6 +741,9 @@ msgid "Failed to parse number."
 msgstr "No se ha podido analizar el número."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr ""
+
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr ""
 
 #, c-format
@@ -1211,6 +1222,22 @@ msgstr "Instantánea número %d no encontrada."
 msgid "Source State"
 msgstr "Estado de origen"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "Destino de bin de btrfs"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "Ruta Origen"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "Destino de bin de mkdir"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "Estado de origen"
+
 msgid "Subvolume"
 msgstr "Subvolumen"
 
@@ -1245,6 +1272,10 @@ msgstr "Estado de destino"
 
 msgid "Target btrfs bin"
 msgstr "Destino de bin de btrfs"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "Destino de bin de rm"
 
 msgid "Target ls Bin"
 msgstr "Destino ls Bin"
@@ -1469,6 +1500,9 @@ msgstr "uso: snbk [--opciones-globales] <comando> [argumentos-comando]"
 msgid "yes"
 msgstr "sí"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "El comando 'help' no tiene argumentos."
+
 # clients/lan_nfs_write.ycp:78
 # clients/lan_nfs_write.ycp:78
 # include/nfs/nfs_write.ycp:54
@@ -1485,9 +1519,6 @@ msgstr "sí"
 #, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "No hay coincidencia entre la ruta de origen de la configuración de respaldo y el subvolumen de configuración de snapper ('%s' vs. '%s')."
-
-#~ msgid "Source Path"
-#~ msgstr "Ruta Origen"
 
 #~ msgid "Target findmnt Bin"
 #~ msgstr "Destino de bin de findmnt"

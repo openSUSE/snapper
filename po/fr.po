@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-05-19 10:12+0000\n"
 "Last-Translator: Sophie Leroy <sophie@stoquart.com>\n"
 "Language-Team: French <https://l10n.opensuse.org/projects/snapper/master/fr/>\n"
@@ -360,6 +360,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <chemin>"
 
@@ -408,6 +412,9 @@ msgstr "L'instantané actif est déjà l'instantané par défaut."
 
 msgid "Allow to abbreviate table columns."
 msgstr "Permettre que les colonnes de table soient abrégées."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -508,13 +515,14 @@ msgstr "La commande 'diff' nécessite au moins un argument."
 msgid "Command 'get-config' does not take arguments."
 msgstr "La commande 'get-config' ne nécessite aucun argument."
 
-msgid "Command 'help' does not take arguments."
-msgstr "La commande 'help' ne nécessite aucun argument."
-
 msgid "Command 'list' does not take arguments."
 msgstr "La commande 'list' ne nécessite aucun argument."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "La commande 'list-configs' ne nécessite aucun argument."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "La commande 'list-configs' ne nécessite aucun argument."
 
 msgid "Command 'modify' needs at least one argument."
@@ -731,6 +739,9 @@ msgid "Failed to parse number."
 msgstr "Échec de traitement du nombre."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr ""
+
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr ""
 
 #, c-format
@@ -1204,6 +1215,22 @@ msgstr "L'instantané numéro %d n'a pas été trouvé."
 msgid "Source State"
 msgstr "État de la source"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "Bin btrfs cible"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "Chemin de la source"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "bin mkdir cible"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "État de la source"
+
 msgid "Subvolume"
 msgstr "Sous-volume"
 
@@ -1238,6 +1265,10 @@ msgstr "État de la destination"
 
 msgid "Target btrfs bin"
 msgstr "Bin btrfs cible"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "bin rm cible"
 
 msgid "Target ls Bin"
 msgstr "La cible est Bin"
@@ -1462,6 +1493,9 @@ msgstr "Utilisation : snbk [--global-options] <commande> [arguments-de-commande]
 msgid "yes"
 msgstr "oui"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "La commande 'help' ne nécessite aucun argument."
+
 # TLABEL nfs_2002_01_04_0147__3
 #~ msgid "Failed to compute checksum."
 #~ msgstr "Échec du calcul de la somme de contrôle."
@@ -1475,9 +1509,6 @@ msgstr "oui"
 #, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "Discordance des chemins d'accès entre le chemin source de la configuration de sauvegarde (backup-config) et le sous-volume de la configuration de snapper ('%s' et '%s')."
-
-#~ msgid "Source Path"
-#~ msgstr "Chemin de la source"
 
 #~ msgid "Target findmnt Bin"
 #~ msgstr "Bin findmnt cible"
