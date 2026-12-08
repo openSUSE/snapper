@@ -8,11 +8,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: snapper\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-10-10 11:13+0000\n"
 "Last-Translator: Yasuhiko Kamata <belphegor@belbel.or.jp>\n"
-"Language-Team: Japanese <https://l10n.opensuse.org/projects/snapper/master/"
-"ja/>\n"
+"Language-Team: Japanese <https://l10n.opensuse.org/projects/snapper/master/ja/>\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -361,6 +360,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <パス>"
 
@@ -408,6 +411,9 @@ msgstr "有効なスナップショットは既に既定のスナップショッ
 
 msgid "Allow to abbreviate table columns."
 msgstr "表内の列に対して省略を許可します。"
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -503,13 +509,14 @@ msgstr "'diff' コマンドには少なくとも 1 つのパラメータが必�
 msgid "Command 'get-config' does not take arguments."
 msgstr "'get-config' コマンドにはパラメータはありません。"
 
-msgid "Command 'help' does not take arguments."
-msgstr "'help' コマンドにはパラメータはありません。"
-
 msgid "Command 'list' does not take arguments."
 msgstr "'list' コマンドにはパラメータはありません。"
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "'list-configs' コマンドにはパラメータはありません。"
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "'list-configs' コマンドにはパラメータはありません。"
 
 msgid "Command 'modify' needs at least one argument."
@@ -707,6 +714,10 @@ msgid "Failed to parse number."
 msgstr "数値の解釈に失敗しました。"
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr "`info.xml` 内の日時属性の処理に失敗しました"
+
+#, fuzzy
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr "`info.xml` 内の日時属性の処理に失敗しました"
 
 #, c-format
@@ -1167,6 +1178,22 @@ msgstr "スナップショット番号 %d が見つかりませんでした。"
 msgid "Source State"
 msgstr "ソース状態"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "ターゲット btrfs バイナリ"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "ソースパス"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "ターゲット mkdir バイナリ"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "ソース状態"
+
 msgid "Subvolume"
 msgstr "サブボリューム"
 
@@ -1201,6 +1228,10 @@ msgstr "ターゲット状態"
 
 msgid "Target btrfs bin"
 msgstr "ターゲット btrfs バイナリ"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "ターゲット rm バイナリ"
 
 msgid "Target ls Bin"
 msgstr "ターゲット ls バイナリ"
@@ -1416,6 +1447,9 @@ msgstr "usage: snbk [グローバルオプション] <コマンド> [コマン�
 msgid "yes"
 msgstr "はい"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "'help' コマンドにはパラメータはありません。"
+
 #~ msgid "Failed to compute checksum."
 #~ msgstr "チェックサムの計算に失敗しました。"
 
@@ -1428,9 +1462,6 @@ msgstr "はい"
 #, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "backup-config のソースパスと snapper 設定のサブボリュームとの間でパスが整合しません ('%s' と '%s') 。"
-
-#~ msgid "Source Path"
-#~ msgstr "ソースパス"
 
 #~ msgid "Target findmnt Bin"
 #~ msgstr "ターゲット findmnt バイナリ"

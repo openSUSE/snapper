@@ -2,11 +2,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-10-09 14:13+0000\n"
 "Last-Translator: David Medina <medipas@gmail.com>\n"
-"Language-Team: Catalan <https://l10n.opensuse.org/projects/snapper/master/"
-"ca/>\n"
+"Language-Team: Catalan <https://l10n.opensuse.org/projects/snapper/master/ca/>\n"
 "Language: ca\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -355,6 +354,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <camí>"
 
@@ -402,6 +405,9 @@ msgstr "La instantània activa ja és la instantània per defecte."
 
 msgid "Allow to abbreviate table columns."
 msgstr "Permet abreujar les columnes de la taula."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -497,13 +503,14 @@ msgstr "L'ordre diff necessita com a mínim un argument."
 msgid "Command 'get-config' does not take arguments."
 msgstr "L'ordre get-config no pot tenir arguments."
 
-msgid "Command 'help' does not take arguments."
-msgstr "L'ordre help no pot tenir arguments."
-
 msgid "Command 'list' does not take arguments."
 msgstr "L'ordre list no pot tenir arguments."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "L'ordre list-configs no pot tenir arguments."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "L'ordre list-configs no pot tenir arguments."
 
 msgid "Command 'modify' needs at least one argument."
@@ -702,6 +709,10 @@ msgid "Failed to parse number."
 msgstr "Ha fallat analitzar el número."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr "Ha fallat analitzar l'atribut de data d'info.xml"
+
+#, fuzzy
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr "Ha fallat analitzar l'atribut de data d'info.xml"
 
 #, c-format
@@ -1013,18 +1024,12 @@ msgstr "Executa l'ordre i crea les instantànies pre i post."
 #, c-format
 msgid "Running cleanup failed for %d of %ld backup config."
 msgid_plural "Running cleanup failed for %d of %ld backup configs."
-msgstr[0] ""
-"L'execució de la neteja ha fallat per a %d d'%ld configuració de còpia de "
-"seguretat."
-msgstr[1] ""
-"L'execució de la neteja ha fallat per a %d de %ld configuracions de còpia de "
-"seguretat."
+msgstr[0] "L'execució de la neteja ha fallat per a %d d'%ld configuració de còpia de seguretat."
+msgstr[1] "L'execució de la neteja ha fallat per a %d de %ld configuracions de còpia de seguretat."
 
 #, c-format
 msgid "Running cleanup for backup config '%s' failed."
-msgstr ""
-"Ha fallat l'execució de la neteja de la configuració de còpia de seguretat "
-"%s."
+msgstr "Ha fallat l'execució de la neteja de la configuració de còpia de seguretat %s."
 
 #, c-format
 msgid "Running cleanup for backup config '%s'."
@@ -1175,6 +1180,22 @@ msgstr "No s'ha trobat la instantània número %d."
 msgid "Source State"
 msgstr "Estat de l'origen"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "Destinació de btrfs bin"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "Camí de l'origen"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "Destinació d'mkdir bin"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "Estat de l'origen"
+
 msgid "Subvolume"
 msgstr "Subvolum"
 
@@ -1209,6 +1230,10 @@ msgstr "Estat de la destinació"
 
 msgid "Target btrfs bin"
 msgstr "Destinació de btrfs bin"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "Destinació d'rm bin"
 
 msgid "Target ls Bin"
 msgstr "La destinació és bin"
@@ -1424,6 +1449,9 @@ msgstr "ús: snbk [--opcions globals] <ordre> [arguments de l'ordre]"
 msgid "yes"
 msgstr "sí"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "L'ordre help no pot tenir arguments."
+
 #~ msgid "Failed to compute checksum."
 #~ msgstr "Ha fallat calcular la suma de verificació."
 
@@ -1436,9 +1464,6 @@ msgstr "sí"
 #, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "No hi ha coincidència de camí entre el camí d'origen de la configuració de còpia de seguretat i el subvolum de la configuració de l'snapper (%s vs. %s)."
-
-#~ msgid "Source Path"
-#~ msgstr "Camí de l'origen"
 
 #~ msgid "Target findmnt Bin"
 #~ msgstr "Destinació de findmnt Bin"

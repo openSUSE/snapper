@@ -2,11 +2,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-10-21 05:13+0000\n"
 "Last-Translator: Arif Budiman <arifpedia@gmail.com>\n"
-"Language-Team: Indonesian <https://l10n.opensuse.org/projects/snapper/master/"
-"id/>\n"
+"Language-Team: Indonesian <https://l10n.opensuse.org/projects/snapper/master/id/>\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -355,6 +354,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <path>"
 
@@ -402,6 +405,9 @@ msgstr "Snapshot aktif sudah menjadi snapshot bawaan."
 
 msgid "Allow to abbreviate table columns."
 msgstr "Memungkinkan untuk menyingkat kolom tabel."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -497,13 +503,14 @@ msgstr "Perintah 'diff' membutuhkan setidaknya satu argumen."
 msgid "Command 'get-config' does not take arguments."
 msgstr "Perintah 'get-config' tidak mengambil argumen."
 
-msgid "Command 'help' does not take arguments."
-msgstr "Perintah 'help' tidak mengambil argumen."
-
 msgid "Command 'list' does not take arguments."
 msgstr "Perintah 'list' tidak mengambil argumen."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "Perintah 'list-configs' tidak mengambil argumen."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "Perintah 'list-configs' tidak mengambil argumen."
 
 msgid "Command 'modify' needs at least one argument."
@@ -701,6 +708,10 @@ msgid "Failed to parse number."
 msgstr "Gagal mengurai nomor."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr "Gagal mengurai atribut tanggal dari `info.xml`"
+
+#, fuzzy
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr "Gagal mengurai atribut tanggal dari `info.xml`"
 
 #, c-format
@@ -1162,6 +1173,22 @@ msgstr "Snapshot nomor %d tidak ditemukan."
 msgid "Source State"
 msgstr "Status Awal"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "Bin btrfs target"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "Jalur Sumber"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "Bin mkdir target"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "Status Awal"
+
 msgid "Subvolume"
 msgstr "Subvolume"
 
@@ -1196,6 +1223,10 @@ msgstr "Status Target"
 
 msgid "Target btrfs bin"
 msgstr "Bin btrfs target"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "Bin rm target"
 
 msgid "Target ls Bin"
 msgstr "Target ls Bin"
@@ -1411,6 +1442,9 @@ msgstr "penggunaan: snbk [--global-options] <command> [command-arguments]"
 msgid "yes"
 msgstr "ya"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "Perintah 'help' tidak mengambil argumen."
+
 #~ msgid "Failed to compute checksum."
 #~ msgstr "Gagal menghitung checksum."
 
@@ -1423,9 +1457,6 @@ msgstr "ya"
 #, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "Ketidakcocokan jalur antara jalur sumber dari backup-config dan subvolume dari snapper config ('%s' vs '%s')."
-
-#~ msgid "Source Path"
-#~ msgstr "Jalur Sumber"
 
 #~ msgid "Target findmnt Bin"
 #~ msgstr "Bin findmnt target"

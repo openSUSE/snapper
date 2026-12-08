@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-05-19 10:12+0000\n"
 "Last-Translator: Davide Aiello <davide.aiello@novilingulists.com>\n"
 "Language-Team: Italian <https://l10n.opensuse.org/projects/snapper/master/it/>\n"
@@ -355,6 +355,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <percorso>"
 
@@ -403,6 +407,9 @@ msgstr "L'istantanea attiva è già la predefinita."
 
 msgid "Allow to abbreviate table columns."
 msgstr "Consente di abbreviare le colonne delle tabelle."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -502,13 +509,14 @@ msgstr "Il comando 'diff' richiede almeno un argomento."
 msgid "Command 'get-config' does not take arguments."
 msgstr "Il comando 'get-config' non richiede argomenti."
 
-msgid "Command 'help' does not take arguments."
-msgstr "Il comando 'help' non richiede argomenti."
-
 msgid "Command 'list' does not take arguments."
 msgstr "Il comando 'list' non richiede argomenti."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "Il comando 'list-configs' non richiede argomenti."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "Il comando 'list-configs' non richiede argomenti."
 
 msgid "Command 'modify' needs at least one argument."
@@ -708,6 +716,9 @@ msgid "Failed to parse number."
 msgstr "Analisi del numero non riuscita."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr ""
+
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr ""
 
 #, c-format
@@ -1175,6 +1186,22 @@ msgstr "Numero di istantanea %d non trovato."
 msgid "Source State"
 msgstr "Stato di origine"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "Bin btrfs di destinazione"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "Percorso di origine"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "Bin mkdir di destinazione"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "Stato di origine"
+
 msgid "Subvolume"
 msgstr "Sottovolume"
 
@@ -1209,6 +1236,10 @@ msgstr "Stato di destinazione"
 
 msgid "Target btrfs bin"
 msgstr "Bin btrfs di destinazione"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "Bin rm di destinazione"
 
 msgid "Target ls Bin"
 msgstr "Bin ls di destinazione"
@@ -1425,6 +1456,9 @@ msgstr "uso: snbk [--global-options] <comando> [command-arguments]"
 msgid "yes"
 msgstr "sì"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "Il comando 'help' non richiede argomenti."
+
 #~ msgid "Failed to compute checksum."
 #~ msgstr "Calcolo del checksum non riuscito."
 
@@ -1437,9 +1471,6 @@ msgstr "sì"
 #, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "Mancata corrispondenza dei percorsi tra source-path di backup-config e il sottovolume della configurazione snapper ('%s' rispetto a '%s')."
-
-#~ msgid "Source Path"
-#~ msgstr "Percorso di origine"
 
 #~ msgid "Target findmnt Bin"
 #~ msgstr "Bin findmnt di destinazione"

@@ -6,11 +6,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: snapper\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-10-11 23:13+0000\n"
 "Last-Translator: Ettore Atalan <atalanttore@googlemail.com>\n"
-"Language-Team: German <https://l10n.opensuse.org/projects/snapper/master/de/>"
-"\n"
+"Language-Team: German <https://l10n.opensuse.org/projects/snapper/master/de/>\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -359,6 +358,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <Pfad>"
 
@@ -406,6 +409,9 @@ msgstr "Aktiver Schnappschuss ist schon Standard-Schnappschuss."
 
 msgid "Allow to abbreviate table columns."
 msgstr "Abkürzung von Tabellenspalten zulassen."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -501,13 +507,14 @@ msgstr "Befehl 'diff' braucht mindestens ein Argument."
 msgid "Command 'get-config' does not take arguments."
 msgstr "Befehl 'get-config' akzeptiert keine Argumente."
 
-msgid "Command 'help' does not take arguments."
-msgstr "Befehl 'help' akzeptiert keine Argumente."
-
 msgid "Command 'list' does not take arguments."
 msgstr "Befehl 'list' akzeptiert keine Argumente."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "Befehl 'list-configs' akzeptiert keine Argumente."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "Befehl 'list-configs' akzeptiert keine Argumente."
 
 msgid "Command 'modify' needs at least one argument."
@@ -706,8 +713,11 @@ msgid "Failed to parse number."
 msgstr "Nummer konnte nicht geparst werden."
 
 msgid "Failed to parse the date attribute from `info.xml`"
-msgstr ""
-"Das Parsen des Attributs date aus der Datei `info.xml` ist fehlgeschlagen"
+msgstr "Das Parsen des Attributs date aus der Datei `info.xml` ist fehlgeschlagen"
+
+#, fuzzy
+msgid "Failed to parse the date in json output of 'snapper list'"
+msgstr "Das Parsen des Attributs date aus der Datei `info.xml` ist fehlgeschlagen"
 
 #, c-format
 msgid "Failed to query free space for path '%s'."
@@ -1017,18 +1027,12 @@ msgstr "Befehl ausführen und Vorher- und Nachher-Schnappschuss erstellen."
 #, c-format
 msgid "Running cleanup failed for %d of %ld backup config."
 msgid_plural "Running cleanup failed for %d of %ld backup configs."
-msgstr[0] ""
-"Ausführung der Bereinigung für %d von %ld Sicherungskonfiguration ist "
-"fehlgeschlagen."
-msgstr[1] ""
-"Ausführung der Bereinigung für %d von %ld Sicherungskonfigurationen ist "
-"fehlgeschlagen."
+msgstr[0] "Ausführung der Bereinigung für %d von %ld Sicherungskonfiguration ist fehlgeschlagen."
+msgstr[1] "Ausführung der Bereinigung für %d von %ld Sicherungskonfigurationen ist fehlgeschlagen."
 
 #, c-format
 msgid "Running cleanup for backup config '%s' failed."
-msgstr ""
-"Ausführung der Bereinigung für die Sicherungskonfiguration ‚%s‘ "
-"fehlgeschlagen."
+msgstr "Ausführung der Bereinigung für die Sicherungskonfiguration ‚%s‘ fehlgeschlagen."
 
 #, c-format
 msgid "Running cleanup for backup config '%s'."
@@ -1179,6 +1183,22 @@ msgstr "Schnappschussnummer %d nicht gefunden."
 msgid "Source State"
 msgstr "Quellstatus"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "btrfs-Ziel-Bin"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "Quellpfad"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "mkdir-Ziel-Bin"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "Quellstatus"
+
 msgid "Subvolume"
 msgstr "Subvolumen"
 
@@ -1213,6 +1233,10 @@ msgstr "Zielstatus"
 
 msgid "Target btrfs bin"
 msgstr "btrfs-Ziel-Bin"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "rm-Ziel-Bin"
 
 msgid "Target ls Bin"
 msgstr "Ziel-ls/Bin"
@@ -1428,6 +1452,9 @@ msgstr "Aufruf: snbk [--Globale-Optionen] <Befehl> [Befehlsargumente]"
 msgid "yes"
 msgstr "ja"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "Befehl 'help' akzeptiert keine Argumente."
+
 #~ msgid "Failed to compute checksum."
 #~ msgstr "Berechnung der Prüfsumme fehlgeschlagen."
 
@@ -1440,9 +1467,6 @@ msgstr "ja"
 #, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "Der Quellpfad der Backup-Konfiguration unterscheidet sich von dem des Subvolumes der Snapper-Konfiguration ('%s' vs. '%s')."
-
-#~ msgid "Source Path"
-#~ msgstr "Quellpfad"
 
 #~ msgid "Target findmnt Bin"
 #~ msgstr "findmnt-Ziel-Bin"

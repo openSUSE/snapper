@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-04-23 12:04+0000\n"
 "Last-Translator: Luna  Jernberg <bittin@opensuse.org>\n"
 "Language-Team: Swedish <https://l10n.opensuse.org/projects/snapper/master/sv/>\n"
@@ -413,6 +413,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <sökväg>"
 
@@ -464,6 +468,9 @@ msgstr "Aktiv ögonblicksbild är redan standard ögonblicksbild."
 
 msgid "Allow to abbreviate table columns."
 msgstr "Tillåt förkortning av tabellkolumner."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -580,15 +587,16 @@ msgid "Command 'get-config' does not take arguments."
 msgstr "Kommandot get-config tar inga argument."
 
 # SLE12
-msgid "Command 'help' does not take arguments."
-msgstr "Kommandot help tar inga argument."
-
-# SLE12
 msgid "Command 'list' does not take arguments."
 msgstr "Kommandot list tar inga argument."
 
 # SLE12
 msgid "Command 'list-configs' does not take arguments."
+msgstr "Kommandot list-configs tar inga argument."
+
+# SLE12
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "Kommandot list-configs tar inga argument."
 
 # SLE12
@@ -829,6 +837,9 @@ msgid "Failed to parse number."
 msgstr "Misslyckades med att analysera nummer."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr ""
+
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr ""
 
 #, c-format
@@ -1375,6 +1386,21 @@ msgstr "Ögonblicksavbild nummer %d hittades inte."
 msgid "Source State"
 msgstr ""
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "Mål btrfs binär"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "(Källa) Skapandetid"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "Mål mkdir binär"
+
+msgid "Source snapper bin"
+msgstr ""
+
 # SLE12
 msgid "Subvolume"
 msgstr "Undervolym"
@@ -1412,6 +1438,10 @@ msgstr "Mål tillstånd"
 
 msgid "Target btrfs bin"
 msgstr "Mål btrfs binär"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "Mål rm binär"
 
 msgid "Target ls Bin"
 msgstr "Mål ls binär"
@@ -1663,6 +1693,10 @@ msgstr "användning: snbk [--globala alternativ] <kommando> [kommandoargument]"
 
 msgid "yes"
 msgstr "ja"
+
+# SLE12
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "Kommandot help tar inga argument."
 
 # SLE12
 #~ msgid "Failed to compute checksum."

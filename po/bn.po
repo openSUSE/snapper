@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2025-07-22 15:00+0000\n"
 "Last-Translator: Julia Faltenbacher <julia.faltenbacher@suse.com>\n"
 "Language-Team: Bengali <https://l10n.opensuse.org/projects/snapper/master/bn/>\n"
@@ -359,6 +359,9 @@ msgstr ""
 msgid "--read-write"
 msgstr ""
 
+msgid "--recursive"
+msgstr ""
+
 msgid "--root, -r <path>"
 msgstr ""
 
@@ -406,6 +409,9 @@ msgid "Active snapshot is already default snapshot."
 msgstr ""
 
 msgid "Allow to abbreviate table columns."
+msgstr ""
+
+msgid "Also undo changes of files below the given directories."
 msgstr ""
 
 #, c-format
@@ -517,15 +523,15 @@ msgid "Command 'get-config' does not take arguments."
 msgstr "গ্রুপ তালিকাভুক্ত করুন-এর কোন আর্গুমেন্ট থাকতে পারবে না"
 
 #, fuzzy
-msgid "Command 'help' does not take arguments."
-msgstr "পুনরায় লোড করুন-এর কোন আর্গুমেন্ট থাকার দরকার নেই"
-
-#, fuzzy
 msgid "Command 'list' does not take arguments."
 msgstr "পুনরায় লোড করুন-এর কোন আর্গুমেন্ট থাকার দরকার নেই"
 
 #, fuzzy
 msgid "Command 'list-configs' does not take arguments."
+msgstr "গ্রুপ তালিকাভুক্ত করুন-এর কোন আর্গুমেন্ট থাকতে পারবে না"
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "গ্রুপ তালিকাভুক্ত করুন-এর কোন আর্গুমেন্ট থাকতে পারবে না"
 
 #, fuzzy
@@ -753,6 +759,9 @@ msgid "Failed to parse number."
 msgstr "Failed to parse: %s."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr ""
+
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr ""
 
 #, c-format
@@ -1245,6 +1254,18 @@ msgstr "হস্ট %s পাওয়া যায় নি।"
 msgid "Source State"
 msgstr ""
 
+msgid "Source btrfs bin"
+msgstr ""
+
+msgid "Source cat bin"
+msgstr ""
+
+msgid "Source mkdir bin"
+msgstr ""
+
+msgid "Source snapper bin"
+msgstr ""
+
 msgid "Subvolume"
 msgstr ""
 
@@ -1278,6 +1299,9 @@ msgid "Target State"
 msgstr ""
 
 msgid "Target btrfs bin"
+msgstr ""
+
+msgid "Target cat bin"
 msgstr ""
 
 msgid "Target ls Bin"
@@ -1504,6 +1528,10 @@ msgstr ""
 
 msgid "yes"
 msgstr ""
+
+#, fuzzy
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "পুনরায় লোড করুন-এর কোন আর্গুমেন্ট থাকার দরকার নেই"
 
 #, fuzzy
 #~ msgid "Failed to compute checksum."

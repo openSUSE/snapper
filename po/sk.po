@@ -6,11 +6,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-12-02 20:13+0000\n"
 "Last-Translator: Ferdinand Galko <galko.ferdinand@gmail.com>\n"
-"Language-Team: Slovak <https://l10n.opensuse.org/projects/snapper/master/sk/>"
-"\n"
+"Language-Team: Slovak <https://l10n.opensuse.org/projects/snapper/master/sk/>\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -359,6 +358,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <cesta>"
 
@@ -406,6 +409,9 @@ msgstr "Aktívna snímka je už predvolená snímka."
 
 msgid "Allow to abbreviate table columns."
 msgstr "Umožňuje skrátenie stĺpcov tabuľky."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -501,13 +507,14 @@ msgstr "Príkaz 'diff' potrebuje aspoň jeden argument."
 msgid "Command 'get-config' does not take arguments."
 msgstr "Príkaz 'get-config' neprijíma argumenty."
 
-msgid "Command 'help' does not take arguments."
-msgstr "Príkaz 'help' neprijíma argumenty."
-
 msgid "Command 'list' does not take arguments."
 msgstr "Príkaz 'list' neprijíma argumenty."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "Príkaz 'list-configs' neprijíma argumenty."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "Príkaz 'list-configs' neprijíma argumenty."
 
 msgid "Command 'modify' needs at least one argument."
@@ -708,6 +715,10 @@ msgid "Failed to parse number."
 msgstr "Nepodarilo sa analyzovať číslo."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr "Nepodarilo sa analyzovať atribút dátumu zo súboru `info.xml`"
+
+#, fuzzy
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr "Nepodarilo sa analyzovať atribút dátumu zo súboru `info.xml`"
 
 #, c-format
@@ -1186,6 +1197,22 @@ msgstr "Číslo snímky %d nebolo nájdené."
 msgid "Source State"
 msgstr "Stav zdroja"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "Cieľový btrfs bin"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "Cesta zdroja"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "Cieľový mkdir bin"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "Stav zdroja"
+
 msgid "Subvolume"
 msgstr "Podzväzok"
 
@@ -1220,6 +1247,10 @@ msgstr "Stav cieľa"
 
 msgid "Target btrfs bin"
 msgstr "Cieľový btrfs bin"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "Cieľový rm bin"
 
 msgid "Target ls Bin"
 msgstr "Cieľový ls Bin"
@@ -1435,6 +1466,9 @@ msgstr "použitie: snbk [--globálne-voľby] <príkaz> [--voľby-príkazu] [argu
 msgid "yes"
 msgstr "áno"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "Príkaz 'help' neprijíma argumenty."
+
 #~ msgid "Failed to compute checksum."
 #~ msgstr "Zlyhal výpočet kontrolného súčtu."
 
@@ -1447,9 +1481,6 @@ msgstr "áno"
 #, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "Nesúlad ciest medzi zdrojovou cestou záložnej konfigurácie a podzväzkom konfigurácie snapper ('%s' vs. '%s')."
-
-#~ msgid "Source Path"
-#~ msgstr "Cesta zdroja"
 
 #~ msgid "Target findmnt Bin"
 #~ msgstr "Cieľový findmnt Bin"

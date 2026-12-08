@@ -9,11 +9,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 10:15+0200\n"
+"POT-Creation-Date: 2026-12-08 09:00+0100\n"
 "PO-Revision-Date: 2026-10-10 11:13+0000\n"
 "Last-Translator: Freek de Kruijf <freek@opensuse.org>\n"
-"Language-Team: Dutch <https://l10n.opensuse.org/projects/snapper/master/nl/>"
-"\n"
+"Language-Team: Dutch <https://l10n.opensuse.org/projects/snapper/master/nl/>\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -362,6 +361,10 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
+#, fuzzy
+msgid "--recursive"
+msgstr "--read-write"
+
 msgid "--root, -r <path>"
 msgstr "--root, -r <pad>"
 
@@ -410,6 +413,9 @@ msgstr "Actieve momentopname is al standaard momentopname."
 
 msgid "Allow to abbreviate table columns."
 msgstr "Tabelkolommen afkorten toestaan."
+
+msgid "Also undo changes of files below the given directories."
+msgstr ""
 
 #, c-format
 msgid "Ambit is %s."
@@ -505,13 +511,14 @@ msgstr "Opdracht 'diff' heeft minstens één argument."
 msgid "Command 'get-config' does not take arguments."
 msgstr "Opdracht 'get-config' heeft geen argumenten."
 
-msgid "Command 'help' does not take arguments."
-msgstr "Opdracht 'help' heeft geen argumenten."
-
 msgid "Command 'list' does not take arguments."
 msgstr "Opdracht 'list' heeft geen argumenten."
 
 msgid "Command 'list-configs' does not take arguments."
+msgstr "Opdracht 'list-configs' heeft geen argumenten."
+
+#, fuzzy
+msgid "Command 'lock-config' does not take arguments."
 msgstr "Opdracht 'list-configs' heeft geen argumenten."
 
 msgid "Command 'modify' needs at least one argument."
@@ -710,6 +717,10 @@ msgid "Failed to parse number."
 msgstr "Nummer ontleden is mislukt."
 
 msgid "Failed to parse the date attribute from `info.xml`"
+msgstr "Ontleden van het attribuut datum uit `info.xml` is mislukt"
+
+#, fuzzy
+msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr "Ontleden van het attribuut datum uit `info.xml` is mislukt"
 
 #, c-format
@@ -1020,11 +1031,8 @@ msgstr "Voer opdracht uit en maak pre- en post-momentopnamen."
 #, c-format
 msgid "Running cleanup failed for %d of %ld backup config."
 msgid_plural "Running cleanup failed for %d of %ld backup configs."
-msgstr[0] ""
-"Uitvoeren van opschonen voor %d van %ld reservekopieconfiguratie is mislukt."
-msgstr[1] ""
-"Uitvoeren van opschonen voor %d van %ld reservekopieconfiguraties zijn "
-"mislukt."
+msgstr[0] "Uitvoeren van opschonen voor %d van %ld reservekopieconfiguratie is mislukt."
+msgstr[1] "Uitvoeren van opschonen voor %d van %ld reservekopieconfiguraties zijn mislukt."
 
 #, c-format
 msgid "Running cleanup for backup config '%s' failed."
@@ -1179,6 +1187,22 @@ msgstr "Momentopnamenummer %d niet gevonden."
 msgid "Source State"
 msgstr "Status van bron"
 
+#, fuzzy
+msgid "Source btrfs bin"
+msgstr "Doel btrfs bin"
+
+#, fuzzy
+msgid "Source cat bin"
+msgstr "Pad van bron"
+
+#, fuzzy
+msgid "Source mkdir bin"
+msgstr "Doel mkdir bin"
+
+#, fuzzy
+msgid "Source snapper bin"
+msgstr "Status van bron"
+
 msgid "Subvolume"
 msgstr "Subvolume"
 
@@ -1213,6 +1237,10 @@ msgstr "Status van doel"
 
 msgid "Target btrfs bin"
 msgstr "Doel btrfs bin"
+
+#, fuzzy
+msgid "Target cat bin"
+msgstr "Doel rm bin"
 
 msgid "Target ls Bin"
 msgstr "Doel ls Bin"
@@ -1428,6 +1456,9 @@ msgstr "gebruik: snbk [--global-options] <opdracht> [opdrachtargumenten]"
 msgid "yes"
 msgstr "ja"
 
+#~ msgid "Command 'help' does not take arguments."
+#~ msgstr "Opdracht 'help' heeft geen argumenten."
+
 #~ msgid "Failed to compute checksum."
 #~ msgstr "Berekenen van controlesom is mislukt."
 
@@ -1440,9 +1471,6 @@ msgstr "ja"
 #, c-format
 #~ msgid "Path mismatch between source-path of backup-config and subvolume of snapper config ('%s' vs. '%s')."
 #~ msgstr "Paden in bronpad van reservekopieconfiguratie en subvolume van configuratie van snapper ('%s' vs. '%s') komen niet overeen."
-
-#~ msgid "Source Path"
-#~ msgstr "Pad van bron"
 
 #~ msgid "Target findmnt Bin"
 #~ msgstr "Doel findmnt Bin"
