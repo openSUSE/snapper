@@ -115,7 +115,9 @@ namespace snapper
 	    if (arg.find_first_of("-") == string::npos)
 	    {
 		ProxySnapshots::iterator tmp = snapshots.findNum(arg);
-		nums.push_back(tmp);
+		if (find_if(nums.begin(), nums.end(), [&tmp](ProxySnapshots::iterator it)
+							 { return it->getNum() == tmp->getNum(); }) == nums.end())
+		    nums.push_back(tmp);
 	    }
 	    else
 	    {
@@ -137,6 +139,10 @@ namespace snapper
 		}
 	    }
 	}
+
+	for (ProxySnapshots::iterator snapshot : nums)
+	    if (snapshot->isLocked())
+		SN_THROW(LockedSnapshotException());
 
 	filter_undeletables(snapshots, nums);
 

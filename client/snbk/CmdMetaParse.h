@@ -60,6 +60,7 @@ namespace snapper
 	time_t date = 0;
 	SnapshotType type = SnapshotType::SINGLE;
 	unsigned int pre_num = 0;
+	bool locked = false;
 	string cleanup;
 	map<string, string> userdata;
     };

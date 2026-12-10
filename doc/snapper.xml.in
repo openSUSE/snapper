@@ -654,7 +654,24 @@
 	  </variablelist>
 	  <para>Snapshot 0 cannot be deleted. For btrfs the currently
 	  mounted snapshot and the snapshot that will be mounted next time
-	  (the btrfs default subvolume) can also not be deleted.</para>
+	  (the btrfs default subvolume) can also not be deleted. Locked snapshots
+	  cannot be deleted, including by automatic cleanup.</para>
+	</listitem>
+      </varlistentry>
+
+      <varlistentry>
+	<term><option>lock <replaceable>number</replaceable></option></term>
+	<listitem>
+	  <para>Lock a snapshot to prevent it from being deleted. The lock is stored
+	  in the snapshot metadata and remains in effect until the snapshot is
+	  unlocked.</para>
+	</listitem>
+      </varlistentry>
+
+      <varlistentry>
+	<term><option>unlock <replaceable>number</replaceable></option></term>
+	<listitem>
+	  <para>Unlock a snapshot so it can be deleted normally.</para>
 	</listitem>
       </varlistentry>
 

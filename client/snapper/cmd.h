@@ -77,6 +77,13 @@ namespace snapper
     command_lock_config(GlobalOptions& global_options, GetOpts& get_opts, ProxySnappers* snappers,
 			ProxySnapper* snapper, Plugins::Report& report);
 
+    void help_lock_snapshot();
+    void command_lock_snapshot(GlobalOptions& global_options, GetOpts& get_opts, ProxySnappers* snappers,
+			       ProxySnapper* snapper, Plugins::Report& report);
+    void help_unlock_snapshot();
+    void command_unlock_snapshot(GlobalOptions& global_options, GetOpts& get_opts, ProxySnappers* snappers,
+				 ProxySnapper* snapper, Plugins::Report& report);
+
 
     void
     help_list();

@@ -52,6 +52,7 @@ public:
     virtual const string& getDescription() const override { return it->getDescription(); }
     virtual const string& getCleanup() const override { return it->getCleanup(); }
     virtual const map<string, string>& getUserdata() const override { return it->getUserdata(); }
+    virtual bool isLocked() const override { return it->isLocked(); }
 
     virtual bool isCurrent() const override { return it->isCurrent(); }
 
@@ -120,6 +121,8 @@ public:
 							      const SCD& scd, Plugins::Report& report) override;
 
     virtual void modifySnapshot(ProxySnapshots::iterator snapshot, const SMD& smd, Plugins::Report& report) override;
+
+    virtual void setSnapshotLocked(ProxySnapshots::iterator snapshot, bool locked) override;
 
     virtual void deleteSnapshots(vector<ProxySnapshots::iterator> snapshots, bool verbose, Plugins::Report& report) override;
 

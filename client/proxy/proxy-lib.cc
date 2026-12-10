@@ -22,6 +22,8 @@
 
 #include "proxy-lib.h"
 
+#include <algorithm>
+
 
 namespace snapper
 {
@@ -140,14 +142,44 @@ ProxySnapperLib::modifySnapshot(ProxySnapshots::iterator snapshot, const SMD& sm
 
 
 void
+ProxySnapperLib::setSnapshotLocked(ProxySnapshots::iterator snapshot, bool locked)
+{
+    snapper->setSnapshotLocked(to_lib(*snapshot).it, locked);
+}
+
+
+void
 ProxySnapperLib::deleteSnapshots(vector<ProxySnapshots::iterator> snapshots, bool verbose, Plugins::Report& report)
 {
-    for (ProxySnapshots::iterator& snapshot : snapshots)
-	snapper->deleteSnapshot(to_lib(*snapshot).it, report);
+	vector<ProxySnapshots::iterator> unique_snapshots;
+	for (ProxySnapshots::iterator snapshot : snapshots)
+	    if (std::find_if(unique_snapshots.begin(), unique_snapshots.end(),
+			[&snapshot](ProxySnapshots::iterator it) { return it->getNum() == snapshot->getNum(); }) ==
+		unique_snapshots.end())
+		unique_snapshots.push_back(snapshot);
 
-    ProxySnapshots& proxy_snapshots = getSnapshots();
-    for (ProxySnapshots::iterator& proxy_snapshot : snapshots)
-	proxy_snapshots.erase(proxy_snapshot);
+	ProxySnapshots& proxy_snapshots = getSnapshots();
+	ProxySnapshots::const_iterator default_snapshot = proxy_snapshots.getDefault();
+	ProxySnapshots::const_iterator active_snapshot = proxy_snapshots.getActive();
+	for (ProxySnapshots::iterator& snapshot : unique_snapshots)
+	{
+	    if (snapshot->isCurrent() || snapshot->isLocked() ||
+		(default_snapshot != proxy_snapshots.end() &&
+		 snapshot->getNum() == default_snapshot->getNum()) ||
+		(active_snapshot != proxy_snapshots.end() &&
+		 snapshot->getNum() == active_snapshot->getNum()))
+	    {
+		if (snapshot->isLocked())
+		    SN_THROW(LockedSnapshotException());
+		SN_THROW(IllegalSnapshotException());
+	    }
+	}
+
+	for (ProxySnapshots::iterator& snapshot : unique_snapshots)
+	    snapper->deleteSnapshot(to_lib(*snapshot).it, report);
+
+	for (ProxySnapshots::iterator& proxy_snapshot : unique_snapshots)
+	    proxy_snapshots.erase(proxy_snapshot);
 }
 
 

@@ -15,6 +15,7 @@ snapper_SOURCES =					\
 	cmd-get-config.cc				\
 	cmd-set-config.cc				\
 	cmd-lock-config.cc				\
+	cmd-lock-snapshot.cc				\
 	cmd-list.cc					\
 	cmd-create.cc					\
 	cmd-modify.cc					\

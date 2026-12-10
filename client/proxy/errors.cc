@@ -24,6 +24,8 @@
 #include <snapper/AppUtil.h>
 #include <snapper/Snapper.h>
 
+#include <cstring>
+
 #include "../utils/text.h"
 
 #include "errors.h"
@@ -31,6 +33,28 @@
 
 namespace snapper
 {
+
+bool
+is_unknown_method_error(const DBus::ErrorException& e)
+{
+    return strcmp(e.name(), "error.unknown_method") == 0;
+}
+
+
+void
+require_snapshot_locking_supported(bool supported)
+{
+    if (!supported)
+	SN_THROW(Exception(_("Snapshot locking is not supported by the snapperd daemon.")));
+}
+
+
+void
+require_snapshot_lock_state_for_deletion(bool supported)
+{
+    if (!supported)
+	SN_THROW(Exception(_("Cannot safely delete snapshots because this snapperd daemon does not report lock state.")));
+}
 
 void
 convert_exception(const DBus::ErrorException& e)
@@ -47,6 +71,9 @@ convert_exception(const DBus::ErrorException& e)
 
     if (name == "error.free_space")
 	SN_THROW(FreeSpaceException(e.message()));
+
+    if (name == "error.snapshot_locked")
+	SN_THROW(LockedSnapshotException());
 
     SN_RETHROW(e);
     __builtin_unreachable();
@@ -75,6 +102,9 @@ error_description(const DBus::ErrorException& e)
 
     if (name == "error.illegal_snapshot")
 	return _("Illegal snapshot.");
+
+    if (name == "error.snapshot_locked")
+	return _("Snapshot is locked.");
 
     if (name == "error.config_locked")
 	return _("Config is locked.");
