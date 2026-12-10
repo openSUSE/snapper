@@ -170,6 +170,10 @@ namespace snapper
 	    case S_IFLNK:
 		return cmpFilesContentLnk(file1, stat1, file2, stat2);
 
+	    case S_IFCHR:
+	    case S_IFBLK:
+		return stat1.st_rdev == stat2.st_rdev;
+
 	    default:
 		return true;
 	}
