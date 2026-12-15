@@ -121,7 +121,7 @@ Recommends:     %{name}-lang
 This package contains snapper, a tool for filesystem snapshot management.
 
 %prep
-%setup -q
+%autosetup -p 1
 
 %build
 %if %{with coverage}
