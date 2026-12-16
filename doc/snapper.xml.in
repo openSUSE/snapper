@@ -153,6 +153,13 @@
       their diff is empty. To keep such pairs set EMPTY_PRE_POST_CLEANUP to
       "no" in the config file.</para>
 
+      <para>All cleanup algorithms only delete pre and post snapshots
+      together with their partner, i.e. pre/post pairs are only deleted as a
+      whole and snapper never deletes just one half of a pair. Snapshots
+      younger than the configured minimum age are never deleted either. As a
+      consequence, a cleanup run may delete fewer snapshots than the
+      configured limits suggest, or none at all.</para>
+
       <para>The number and timeline cleanup algorithms can also try to
       keep the space used by snapshots below a limit and the free space of
       the filesystem above a limit. For the first condition quota must be
