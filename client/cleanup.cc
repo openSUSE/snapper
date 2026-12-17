@@ -198,6 +198,8 @@ Cleaner::filter_undeletables(ProxySnapshots& snapshots, list<ProxySnapshots::ite
 	if (keep != tmp.end())
 	    tmp.erase(keep);
     }
+
+    tmp.remove_if([](ProxySnapshots::iterator it) { return it->isLocked(); });
 }
 
 

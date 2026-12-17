@@ -137,6 +137,8 @@ main(int argc, char** argv)
 	Cmd("get-config", command_get_config, help_get_config, true),
 	Cmd("set-config", command_set_config, help_set_config, true),
 	Cmd("lock-config", command_lock_config, help_lock_config, true),
+	Cmd("lock", command_lock_snapshot, help_lock_snapshot, true),
+	Cmd("unlock", command_unlock_snapshot, help_unlock_snapshot, true),
 	Cmd("list", { "ls" }, command_list, help_list, false),
 	Cmd("create", command_create, help_create, true),
 	Cmd("modify", command_modify, help_modify, true),

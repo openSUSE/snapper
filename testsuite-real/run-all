@@ -33,6 +33,7 @@ function run()
 
 
 run simple1
+run snapshot-lock
 
 run permissions1
 run permissions2

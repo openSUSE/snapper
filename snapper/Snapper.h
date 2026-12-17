@@ -129,6 +129,7 @@ namespace snapper
 					       Plugins::Report& report);
 
 	void modifySnapshot(Snapshots::iterator snapshot, const SMD& smd, Plugins::Report& report);
+	void setSnapshotLocked(Snapshots::iterator snapshot, bool locked);
 
 	void deleteSnapshot(Snapshots::iterator snapshot, Plugins::Report& report);
 
