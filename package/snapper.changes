@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Thu Dec 17 07:47:00 UTC 2026 - Rithull Raj Kallat <rithullkallat@opensuse.org>
+
+- report clearer error when preparing quota fails
+  (gh#openSUSE/snapper#564)
+
+-------------------------------------------------------------------
 Sun Dec 06 10:00:00 UTC 2026 - Dhananjay Aggarwal <dhananjayaggarwal6561@gmail.com>
 
 - escape backslashes when writing list values to sysconfig files

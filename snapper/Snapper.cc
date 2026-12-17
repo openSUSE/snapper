@@ -25,6 +25,7 @@
 
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <cerrno>
 #include <glob.h>
 #include <cstring>
 #include <mntent.h>
@@ -858,8 +859,24 @@ namespace snapper
 		}
 	    }
 	}
+	catch (const runtime_error_with_errno& e)
+	{
+	    y2err("preparing quota failed, " << e.what());
+
+	    switch (e.error_number)
+	    {
+		case ENOENT:
+		    SN_THROW(QuotaException("quota not enabled or qgroup does not exist"));
+		    break;
+
+		default:
+		    SN_THROW(QuotaException("preparing quota failed"));
+	    }
+	}
 	catch (const runtime_error& e)
 	{
+	    y2err("preparing quota failed, " << e.what());
+
 	    SN_THROW(QuotaException("preparing quota failed"));
 	}
 
