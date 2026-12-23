@@ -73,6 +73,13 @@ namespace snapper
 	    acl_access = acl_get_fd(fd);
 	    if (!acl_access)
 	    {
+		if (errno == ENOTSUP)
+		{
+		    y2deb("ACLs not supported for '" << path << "'");
+		    ::close(fd);
+		    return;
+		}
+
 		y2err("acl_get_fd failed errno: " << errno << " (" << stringerror(errno) << ")");
 		::close(fd);
 		SN_THROW(AclException());
