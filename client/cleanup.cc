@@ -29,6 +29,7 @@
 #include "snapper/SnapperTmpl.h"
 #include "snapper/Snapper.h"
 
+#include "utils/text.h"
 #include "utils/Range.h"
 #include "utils/Limit.h"
 #include "utils/equal-date.h"
@@ -114,7 +115,7 @@ public:
 
     virtual ~Cleaner() = default;
 
-    void cleanup(Plugins::Report& report);
+    void cleanup(CleanupAlgorithm algorithm, Plugins::Report& report);
     void cleanup(std::function<bool()> condition, Plugins::Report& report);
 
 protected:
@@ -162,6 +163,7 @@ protected:
 
     ProxyCleanable& cleanable;
 
+    size_t num_deleted = 0;
     const bool verbose;
     const Parameters& parameters;
 
@@ -249,6 +251,7 @@ Cleaner::remove(const list<ProxySnapshots::iterator>& tmp, Plugins::Report& repo
     for (list<ProxySnapshots::iterator>::const_iterator it = tmp.begin(); it != tmp.end(); ++it)
     {
 	cleanable.delete_snapshots({ *it }, verbose, report);
+	++num_deleted;
     }
 }
 
@@ -404,45 +407,37 @@ Cleaner::cleanup(ProxySnapshots& snapshots, std::function<bool()> condition, Plu
 
 
 void
-Cleaner::cleanup(Plugins::Report& report)
+Cleaner::cleanup(CleanupAlgorithm algorithm, Plugins::Report& report)
 {
     ProxySnapshots& snapshots = cleanable.get_snapshots();
 
-#ifdef VERBOSE_LOGGING
-    cout << "cleanup without condition" << '\n';
-#endif
+    if (verbose)
+	cout << sformat(_("Running %s cleanup."), toString(algorithm).c_str()) << '\n';
 
     cleanup(snapshots, report);
 
     if (is_quota_aware())
     {
-#ifdef VERBOSE_LOGGING
-	cout << "cleanup with quota condition" << '\n';
-#endif
+	if (verbose)
+	    cout << _("Checking quota.") << '\n';
 
 	cleanup(snapshots, std::bind(&Cleaner::is_quota_satisfied, this), report);
     }
-    else
-    {
-#ifdef VERBOSE_LOGGING
-	cout << "no cleanup with quota condition" << '\n';
-#endif
-    }
+    else if (verbose)
+	cout << _("Skipping quota check.") << '\n';
 
     if (is_free_aware())
     {
-#ifdef VERBOSE_LOGGING
-	cout << "cleanup with free condition" << '\n';
-#endif
+	if (verbose)
+	    cout << _("Checking free space.") << '\n';
 
 	cleanup(snapshots, std::bind(&Cleaner::is_free_satisfied, this), report);
     }
-    else
-    {
-#ifdef VERBOSE_LOGGING
-	cout << "no cleanup with free condition" << '\n';
-#endif
-    }
+    else if (verbose)
+	cout << _("Skipping free space check.") << '\n';
+
+    if (verbose)
+	cout << sformat(_("Deleted %zu snapshot.", "Deleted %zu snapshots.", num_deleted), num_deleted) << '\n';
 }
 
 
@@ -568,7 +563,7 @@ CleanupOperation::do_cleanup_number(bool verbose, Plugins::Report& report)
 {
     NumberParameters parameters(get_config());
     NumberCleaner cleaner(get_cleanable(), verbose, parameters);
-    cleaner.cleanup(report);
+    cleaner.cleanup(CleanupAlgorithm::NUMBER, report);
 }
 
 
@@ -798,7 +793,7 @@ CleanupOperation::do_cleanup_timeline(bool verbose, Plugins::Report& report)
 {
     TimelineParameters parameters(get_config());
     TimelineCleaner cleaner(get_cleanable(), verbose, parameters);
-    cleaner.cleanup(report);
+    cleaner.cleanup(CleanupAlgorithm::TIMELINE, report);
 }
 
 
@@ -870,7 +865,7 @@ CleanupOperation::do_cleanup_empty_pre_post(bool verbose, Plugins::Report& repor
 {
     EmptyPrePostParameters parameters(get_config());
     EmptyPrePostCleaner cleaner(get_cleanable(), verbose, parameters);
-    cleaner.cleanup(report);
+    cleaner.cleanup(CleanupAlgorithm::EMPTY_PRE_POST, report);
 }
 
 
