@@ -14,6 +14,7 @@ umask 077
 CONFIG_FILE="${SNAPPER_PLUGIN_CONFIG_FILE:-/etc/snapper-plugin-dnf5.conf}"
 RPMDB='/usr/lib/sysimage/rpm/rpmdb.sqlite'
 STATE_VERSION=1
+SNAPSHOT_MARKER='snapper_dnf5_action=1'
 
 cfg_enabled=''
 cfg_snapper_config=''
@@ -199,6 +200,16 @@ proc_start_time() {
     sed 's/^.*) //' "/proc/$pid/stat" | awk '{print $20}'
 }
 
+# Legacy state has no pid_start; a process started after the state dir is a reused PID.
+pid_looks_reused() {
+    local dir=$1 pid=$2 etimes start mtime
+    etimes=$(ps -o etimes= -p "$pid" 2>/dev/null | tr -d '[:space:]') || return 1
+    [[ "$etimes" =~ ^[0-9]+$ ]] || return 1
+    start=$(( $(date +%s) - etimes ))
+    mtime=$(stat -c %Y "$dir" 2>/dev/null) || return 1
+    (( start > mtime + 1 ))
+}
+
 write_state() {
     local dir=$1 name=$2 value=$3
     if ! printf '%s\n' "$value" > "$dir/$name"; then
@@ -335,10 +346,72 @@ cleanup_state_dir() {
     rm -rf -- "${dir:?}"
 }
 
-# Clear state for this PID and for dead or reused PIDs before the collector runs.
+# Find marked pre snapshots without a matching post snapshot, skipping active PIDs.
+find_marked_orphan_pre_snapshots() {
+    local config=$1 active_pre=$2
+    python3 - "$config" "$active_pre" <<'PY'
+import json
+import subprocess
+import sys
+
+config = sys.argv[1]
+active = {int(item) for item in sys.argv[2].split(",") if item.isdigit()}
+try:
+    result = subprocess.run(
+        ["snapper", "--jsonout", "-c", config, "list"],
+        capture_output=True,
+        text=True,
+    )
+except OSError:
+    sys.exit(2)
+if result.returncode != 0:
+    sys.exit(2)
+try:
+    snapshots = json.loads(result.stdout).get(config, [])
+except (ValueError, AttributeError):
+    sys.exit(2)
+paired = {s.get("pre-number") for s in snapshots if s.get("pre-number") is not None}
+orphans = []
+for snapshot in snapshots:
+    number = snapshot.get("number")
+    if snapshot.get("type") != "pre" or not isinstance(number, int):
+        continue
+    userdata = snapshot.get("userdata") or {}
+    if str(userdata.get("snapper_dnf5_action", "")) != "1":
+        continue
+    if number in paired or number in active:
+        continue
+    orphans.append(number)
+for number in sorted(orphans):
+    print(number)
+PY
+}
+
+cleanup_marked_orphan_pres() {
+    local config=$1 active_pre=$2 orphan output status=0
+    local -a orphans=()
+    output=$(find_marked_orphan_pre_snapshots "$config" "$active_pre") || status=$?
+    if (( status != 0 )); then
+        critical "failed to inspect orphan snapshots for config '$config'"
+        return 1
+    fi
+    if [[ -n "$output" ]]; then
+        mapfile -t orphans <<< "$output"
+    fi
+    for orphan in "${orphans[@]}"; do
+        [[ -n "$orphan" ]] || continue
+        if ! delete_orphan_pre "$config" "$orphan"; then
+            return 1
+        fi
+        warn "deleted unpaired pre snapshot $orphan (config: $config)"
+    done
+}
+
+# Clear state for this PID, dead/reused PIDs, and marked orphan pre snapshots.
 prepare_state() {
     [[ $# -eq 1 ]] || die 'usage: prepare PID'
     local pid=$1 entry entry_pid stored_start current_start failed=0
+    local active_pre='' pre_num
     validate_pid "$pid"
     ensure_state_root
     if [[ -d "$STATE_ROOT/$pid" ]]; then
@@ -358,13 +431,27 @@ prepare_state() {
                 continue
             fi
         elif kill -0 "$entry_pid" 2>/dev/null; then
-            continue
+            if ! pid_looks_reused "$entry" "$entry_pid"; then
+                continue
+            fi
         fi
         if ! cleanup_state_dir "$entry"; then
             failed=1
         fi
     done
-    (( failed == 0 ))
+    (( failed == 0 )) || return 1
+    if snapper_config_available "$CONFIG"; then
+        for entry in "$STATE_ROOT"/*; do
+            [[ -d "$entry" ]] || continue
+            [[ -f "$entry/pre" ]] || continue
+            pre_num=$(<"$entry/pre")
+            [[ "$pre_num" =~ ^[0-9]+$ ]] || continue
+            active_pre+="${active_pre:+,}${pre_num}"
+        done
+        if ! cleanup_marked_orphan_pres "$CONFIG" "$active_pre"; then
+            return 1
+        fi
+    fi
 }
 
 # PackageKit and dnf5daemon run transactions with different process names.
@@ -481,7 +568,7 @@ run_snapper_create() {
     else
         args+=(-p)
     fi
-    args+=(-u "important=$important" -d "$desc")
+    args+=(-u "important=$important,$SNAPSHOT_MARKER" -d "$desc")
     "${args[@]}"
 }
 
@@ -543,6 +630,7 @@ candidates = [
     if s.get("type") == "pre"
     and s.get("description") == desc
     and (s.get("userdata") or {}).get("important") == important
+    and str((s.get("userdata") or {}).get("snapper_dnf5_action", "")) == "1"
     and not any(t.get("pre-number") == s.get("number") for t in snapshots)
 ]
 if not candidates:

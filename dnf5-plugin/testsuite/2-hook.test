@@ -7,14 +7,16 @@ HOOK="$MYDIR/../snapper-dnf5-hook"
 
 TMPDIR=$(mktemp -d)
 live_pid=''
+TEST_SNAPPER_CONFIG=/etc/snapper/configs/snapper-dnf5-testsuite
 cleanup() {
     [[ -n "$live_pid" ]] && kill "$live_pid" 2>/dev/null || true
+    rm -f "$TEST_SNAPPER_CONFIG"
     rm -rf "$TMPDIR"
 }
 trap cleanup EXIT
 
 COUNT=0
-echo 1..19
+echo 1..26
 
 check() {
     COUNT=$((COUNT + 1))
@@ -32,6 +34,11 @@ check_fail() {
     else
         echo "not ok $COUNT - $1"
     fi
+}
+
+skip() {
+    COUNT=$((COUNT + 1))
+    echo "ok $COUNT - $1 # SKIP $2"
 }
 
 mkdir -p "$TMPDIR/bin"
@@ -116,6 +123,77 @@ check_fail "prepare cleans state from a reused PID" \
     test -e "$TMPDIR/state-enabled/$live_pid"
 check "prepare reports orphan snapshots from reused PIDs" \
     grep -Fq 'orphan pre snapshot 97' "$TMPDIR/prepare-reused.out"
+
+mkdir -p "$TMPDIR/state-enabled/$live_pid"
+printf '98\n' > "$TMPDIR/state-enabled/$live_pid/pre"
+touch -d '10 minutes ago' "$TMPDIR/state-enabled/$live_pid"
+run_hook_capture "$TMPDIR/enabled.conf" "$TMPDIR/prepare-legacy.out" prepare 4242
+
+check_fail "prepare cleans legacy state from a reused PID" \
+    test -e "$TMPDIR/state-enabled/$live_pid"
+check "prepare reports legacy orphan snapshots" \
+    grep -Fq 'orphan pre snapshot 98' "$TMPDIR/prepare-legacy.out"
+
+mkdir -p "$TMPDIR/state-enabled/$live_pid"
+printf '99\n' > "$TMPDIR/state-enabled/$live_pid/pre"
+run_hook_capture "$TMPDIR/enabled.conf" "$TMPDIR/prepare-legacy-live.out" prepare 4242
+
+check "prepare preserves legacy active state" \
+    test -f "$TMPDIR/state-enabled/$live_pid/pre"
+
+cat > "$TMPDIR/marker.conf" <<EOF
+[main]
+enabled = true
+snapper_config = snapper-dnf5-testsuite
+cleanup_algorithm = number
+wal_checkpoint = false
+state_dir = $TMPDIR/state-marker
+EOF
+
+if ( mkdir -p /etc/snapper/configs && printf '# test\n' > "$TEST_SNAPPER_CONFIG" ) 2>/dev/null; then
+    cat > "$TMPDIR/bin/snapper" <<'EOF'
+#!/bin/sh
+if [ "$1" = "--jsonout" ]; then
+    cat "$FAKE_SNAPPER_LIST"
+    exit 0
+fi
+if [ "$1" = "-c" ] && [ "$3" = "delete" ]; then
+    printf 'delete %s\n' "$4" >> "$FAKE_SNAPPER_DELETE_LOG"
+    exit 0
+fi
+exit 0
+EOF
+    chmod +x "$TMPDIR/bin/snapper"
+    mkdir -p "$TMPDIR/state-marker/$live_pid"
+    printf '%s\n' "$live_start" > "$TMPDIR/state-marker/$live_pid/pid_start"
+    printf '17\n' > "$TMPDIR/state-marker/$live_pid/pre"
+    cat > "$TMPDIR/fake-list.json" <<'EOF'
+{"snapper-dnf5-testsuite":[
+{"number":14,"type":"pre","pre-number":null,"description":"orphan","userdata":{"important":"no","snapper_dnf5_action":"1"}},
+{"number":15,"type":"pre","pre-number":null,"description":"paired","userdata":{"important":"no","snapper_dnf5_action":"1"}},
+{"number":16,"type":"post","pre-number":15,"description":"paired","userdata":{"important":"no","snapper_dnf5_action":"1"}},
+{"number":17,"type":"pre","pre-number":null,"description":"active","userdata":{"important":"no","snapper_dnf5_action":"1"}},
+{"number":18,"type":"pre","pre-number":null,"description":"manual","userdata":{"important":"no"}}
+]}
+EOF
+    export FAKE_SNAPPER_LIST="$TMPDIR/fake-list.json"
+    export FAKE_SNAPPER_DELETE_LOG="$TMPDIR/deleted.txt"
+    run_hook_capture "$TMPDIR/marker.conf" "$TMPDIR/marker.out" prepare 4242
+
+    check "prepare deletes only unpaired marked pre snapshots" \
+        grep -Fxq 'delete 14' "$TMPDIR/deleted.txt"
+    check "prepare reports marked orphan cleanup" \
+        grep -Fq 'deleted unpaired pre snapshot 14' "$TMPDIR/marker.out"
+    check_fail "prepare keeps paired and active pre snapshots" \
+        grep -Fq 'delete 15' "$TMPDIR/deleted.txt"
+    check_fail "prepare keeps unmarked pre snapshots" \
+        grep -Fq 'delete 18' "$TMPDIR/deleted.txt"
+else
+    skip "prepare deletes only unpaired marked pre snapshots" "root required"
+    skip "prepare reports marked orphan cleanup" "root required"
+    skip "prepare keeps paired and active pre snapshots" "root required"
+    skip "prepare keeps unmarked pre snapshots" "root required"
+fi
 
 check_fail "pre fails when collector files are missing" \
     run_hook_capture "$TMPDIR/enabled.conf" "$TMPDIR/no-packets.out" pre 4242
