@@ -127,6 +127,10 @@ AC_ARG_ENABLE([zypp], AS_HELP_STRING([--disable-zypp], [Disable zypp plugin supp
 		[with_zypp=$enableval], [with_zypp=yes])
 AM_CONDITIONAL(HAVE_ZYPP, [test "x$with_zypp" = "xyes"])
 
+AC_ARG_ENABLE([dnf5], AS_HELP_STRING([--enable-dnf5], [Enable DNF5 plugin support]),
+		[with_dnf5=$enableval], [with_dnf5=no])
+AM_CONDITIONAL(HAVE_DNF5, [test "x$with_dnf5" = "xyes"])
+
 AC_ARG_ENABLE([systemd], AS_HELP_STRING([--disable-systemd], [Disable systemd support]),
 		[enable_systemd=$enableval], [enable_systemd=yes])
 AM_CONDITIONAL(ENABLE_SYSTEMD, [test "x$enable_systemd" = "xyes"])
@@ -255,6 +259,8 @@ AC_CONFIG_FILES([
 	doc/snapper-backup-configs.xml:doc/snapper-backup-configs.xml.in
 	doc/snapper-zypp-plugin.xml:doc/snapper-zypp-plugin.xml.in
 	doc/snapper-zypp-plugin.conf.xml:doc/snapper-zypp-plugin.conf.xml.in
+	doc/snapper-dnf5-action.xml:doc/snapper-dnf5-action.xml.in
+	doc/snapper-plugin-dnf5.conf.xml:doc/snapper-plugin-dnf5.conf.xml.in
 	doc/pam_snapper.xml:doc/pam_snapper.xml.in
 	doc/mksubvolume.xml:doc/mksubvolume.xml.in
 	po/Makefile
@@ -265,6 +271,8 @@ AC_CONFIG_FILES([
 	stomp/testsuite/Makefile
 	zypp-plugin/Makefile
 	zypp-plugin/testsuite/Makefile
+	dnf5-plugin/Makefile
+	dnf5-plugin/testsuite/Makefile
 	package/snapper.spec:snapper.spec.in
 	dists/debian/snapper-Debian.dsc.in:dists/debian/snapper-Debian.dsc.in.in
 	dists/debian/snapper-xUbuntu.dsc.in:dists/debian/snapper-xUbuntu.dsc.in.in

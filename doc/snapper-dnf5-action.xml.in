@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<refentry id='snapper-dnf5-action8'>
+
+  <refentryinfo>
+    <date>2026-12-27</date>
+  </refentryinfo>
+
+  <refmeta>
+    <refentrytitle>snapper-dnf5-action</refentrytitle>
+    <manvolnum>8</manvolnum>
+    <refmiscinfo class='date'>2026-12-27</refmiscinfo>
+    <refmiscinfo class='version'>@VERSION@</refmiscinfo>
+    <refmiscinfo class='manual'>Filesystem Snapshot Management</refmiscinfo>
+  </refmeta>
+
+  <refnamediv>
+    <refname>snapper-dnf5-action</refname>
+    <refpurpose>Snapper action for DNF5</refpurpose>
+  </refnamediv>
+
+  <refsect1 id='description'>
+    <title>DESCRIPTION</title>
+    <para>With the snapper-dnf5-action, snapper creates pre and post snapshots
+    whenever DNF5 installs, updates or removes packages. The plugin uses the
+    libdnf5 actions plugin to run helper commands before and after each
+    transaction. It covers command line, PackageKit, dnf5daemon and offline
+    transactions.</para>
+
+    <para>Transactions that match the configured patterns are marked as
+    important. An RPM SQLite WAL checkpoint is run before the post snapshot so
+    that a rollback does not lose the latest RPM database state.</para>
+
+    <para>Collector or hook failures are reported to DNF5 and fail the
+    transaction instead of continuing without snapshots. Stale transaction
+    state and unpaired pre snapshots left by an interrupted transaction are
+    cleaned up before the next transaction.</para>
+  </refsect1>
+
+  <refsect1 id='files'>
+    <title>FILES</title>
+    <variablelist>
+      <varlistentry>
+	<term><filename>/etc/snapper-plugin-dnf5.conf</filename></term>
+	<listitem>
+	  <para>Configuration file. See
+	  <citerefentry><refentrytitle>snapper-plugin-dnf5.conf</refentrytitle><manvolnum>5</manvolnum></citerefentry>.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><filename>/usr/share/dnf5/libdnf.plugins.conf.d/actions.d/snapper.actions</filename></term>
+	<listitem>
+	  <para>libdnf5 actions definitions for pre and post transaction
+	  hooks.</para>
+	</listitem>
+      </varlistentry>
+    </variablelist>
+  </refsect1>
+
+  <refsect1 id='environment'>
+    <title>ENVIRONMENT</title>
+    <variablelist>
+      <varlistentry>
+	<term><envar>SNAPPER_PLUGIN_CONFIG_FILE</envar></term>
+	<listitem>
+	  <para>Overrides the path of the configuration file.</para>
+	</listitem>
+      </varlistentry>
+    </variablelist>
+  </refsect1>
+
+  <refsect1 id='homepage'>
+    <title>HOMEPAGE</title>
+    <para><ulink url='http://snapper.io/'>http://snapper.io/</ulink></para>
+  </refsect1>
+
+  <refsect1 id='authors'>
+    <title>AUTHORS</title>
+    <para>JMarcosHP <email>jehuherrerap@hotmail.com</email></para>
+  </refsect1>
+
+  <refsect1 id='see_also'>
+    <title>SEE ALSO</title>
+    <para>
+      <citerefentry><refentrytitle>snapper-plugin-dnf5.conf</refentrytitle><manvolnum>5</manvolnum></citerefentry>,
+      <citerefentry><refentrytitle>snapper</refentrytitle><manvolnum>8</manvolnum></citerefentry>,
+      <citerefentry role="nolink"><refentrytitle>dnf5</refentrytitle><manvolnum>8</manvolnum></citerefentry>
+    </para>
+  </refsect1>
+
+</refentry>

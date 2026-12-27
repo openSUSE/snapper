@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<refentry id='snapper-plugin-dnf5.conf5'>
+
+  <refentryinfo>
+    <date>2026-12-27</date>
+  </refentryinfo>
+
+  <refmeta>
+    <refentrytitle>snapper-plugin-dnf5.conf</refentrytitle>
+    <manvolnum>5</manvolnum>
+    <refmiscinfo class='date'>2026-12-27</refmiscinfo>
+    <refmiscinfo class='version'>@VERSION@</refmiscinfo>
+    <refmiscinfo class='manual'>Filesystem Snapshot Management</refmiscinfo>
+  </refmeta>
+
+  <refnamediv>
+    <refname>snapper-plugin-dnf5.conf</refname>
+    <refpurpose>Configuration file for snapper-dnf5-action</refpurpose>
+  </refnamediv>
+
+  <refsect1 id='description'>
+    <title>DESCRIPTION</title>
+    <para>The file <filename>/etc/snapper-plugin-dnf5.conf</filename> contains
+    the configuration for snapper-dnf5-action. The file uses INI syntax with
+    sections in square brackets and key-value pairs separated by an equals
+    sign. Lines starting with a number sign or semicolon are comments.</para>
+  </refsect1>
+
+  <refsect1 id='main'>
+    <title>MAIN OPTIONS</title>
+    <variablelist>
+      <varlistentry>
+	<term><option>enabled</option></term>
+	<listitem>
+	  <para>Boolean to enable or disable automatic snapshots without
+	  uninstalling the package. Default is true.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>snapper_config</option></term>
+	<listitem>
+	  <para>Name of the snapper config under
+	  <filename>/etc/snapper/configs/</filename>. Default is root.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>cleanup_algorithm</option></term>
+	<listitem>
+	  <para>Cleanup algorithm passed to snapper create. Valid values are
+	  number, timeline, empty-pre-post or empty. Default is number.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>wal_checkpoint</option></term>
+	<listitem>
+	  <para>Boolean to run a best-effort SQLite WAL checkpoint on
+	  <filename>/usr/lib/sysimage/rpm/rpmdb.sqlite</filename> before the
+	  post snapshot. Default is true.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>state_dir</option></term>
+	<listitem>
+	  <para>Absolute path for runtime transaction state. Default is
+	  <filename>/run/snapper-plugin-dnf5</filename>.</para>
+	</listitem>
+      </varlistentry>
+    </variablelist>
+  </refsect1>
+
+  <refsect1 id='filters'>
+    <title>FILTER OPTIONS</title>
+    <variablelist>
+      <varlistentry>
+	<term><option>important_packages</option></term>
+	<listitem>
+	  <para>Array of shell-style wildcard patterns. If a package in the
+	  transaction matches any pattern, the snapshot is marked with
+	  important=yes. Patterns can span multiple lines inside square
+	  brackets and are separated by commas or whitespace.</para>
+	</listitem>
+      </varlistentry>
+    </variablelist>
+  </refsect1>
+
+  <refsect1 id='environment'>
+    <title>ENVIRONMENT</title>
+    <variablelist>
+      <varlistentry>
+	<term><envar>SNAPPER_PLUGIN_CONFIG_FILE</envar></term>
+	<listitem>
+	  <para>Overrides the path of the configuration file.</para>
+	</listitem>
+      </varlistentry>
+    </variablelist>
+  </refsect1>
+
+  <refsect1 id='homepage'>
+    <title>HOMEPAGE</title>
+    <para><ulink url='http://snapper.io/'>http://snapper.io/</ulink></para>
+  </refsect1>
+
+  <refsect1 id='authors'>
+    <title>AUTHORS</title>
+    <para>JMarcosHP <email>jehuherrerap@hotmail.com</email></para>
+  </refsect1>
+
+  <refsect1 id='see_also'>
+    <title>SEE ALSO</title>
+    <para>
+      <citerefentry><refentrytitle>snapper-dnf5-action</refentrytitle><manvolnum>8</manvolnum></citerefentry>,
+      <citerefentry><refentrytitle>snapper-configs</refentrytitle><manvolnum>5</manvolnum></citerefentry>
+    </para>
+  </refsect1>
+
+</refentry>

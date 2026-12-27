@@ -10,8 +10,10 @@ endif
 
 PREFIX = /usr
 
+CONFIGURE_EXTRA ?=
+
 configure: all
-	./configure --prefix=$(PREFIX) --libdir=$(PREFIX)/$(LIB) --enable-selinux --disable-ext4
+	./configure --prefix=$(PREFIX) --libdir=$(PREFIX)/$(LIB) --enable-selinux --disable-ext4 $(CONFIGURE_EXTRA)
 
 all:
 	aclocal

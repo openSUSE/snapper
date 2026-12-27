@@ -1,0 +1,183 @@
+#!/bin/bash
+set -e
+set -u
+
+MYDIR=$(cd "$(dirname "$0")" && pwd)
+HOOK="$MYDIR/../snapper-dnf5-hook"
+
+TMPDIR=$(mktemp -d)
+live_pid=''
+cleanup() {
+    [[ -n "$live_pid" ]] && kill "$live_pid" 2>/dev/null || true
+    rm -rf "$TMPDIR"
+}
+trap cleanup EXIT
+
+COUNT=0
+echo 1..19
+
+check() {
+    COUNT=$((COUNT + 1))
+    if "${@:2}"; then
+        echo "ok $COUNT - $1"
+    else
+        echo "not ok $COUNT - $1"
+    fi
+}
+
+check_fail() {
+    COUNT=$((COUNT + 1))
+    if ! "${@:2}"; then
+        echo "ok $COUNT - $1"
+    else
+        echo "not ok $COUNT - $1"
+    fi
+}
+
+mkdir -p "$TMPDIR/bin"
+cat > "$TMPDIR/bin/snapper" <<'EOF'
+#!/bin/sh
+exit 0
+EOF
+chmod +x "$TMPDIR/bin/snapper"
+
+run_hook_quiet() {
+    local config=$1
+    shift
+    env PATH="$TMPDIR/bin:$PATH" SNAPPER_PLUGIN_CONFIG_FILE="$config" \
+        "$HOOK" "$@" >/dev/null 2>&1
+}
+
+run_hook_capture() {
+    local config=$1 out=$2
+    shift 2
+    env PATH="$TMPDIR/bin:$PATH" SNAPPER_PLUGIN_CONFIG_FILE="$config" \
+        "$HOOK" "$@" > "$out" 2>&1
+}
+
+cat > "$TMPDIR/disabled.conf" <<EOF
+[main]
+enabled = false
+snapper_config = root
+cleanup_algorithm = number
+wal_checkpoint = false
+state_dir = $TMPDIR/state-disabled
+EOF
+
+cat > "$TMPDIR/enabled.conf" <<EOF
+[main]
+enabled = true
+snapper_config = snapper-dnf5-testsuite-missing
+cleanup_algorithm = number
+wal_checkpoint = false
+state_dir = $TMPDIR/state-enabled
+EOF
+
+run_hook_quiet "$TMPDIR/disabled.conf" pre 4242
+
+check_fail "does nothing when disabled" \
+    test -e "$TMPDIR/state-disabled/4242"
+check_fail "fails without a config file" \
+    run_hook_quiet "$TMPDIR/missing.conf" pre 4242
+
+mkdir -p "$TMPDIR/state-enabled/4242"
+printf '95\n' > "$TMPDIR/state-enabled/4242/pre"
+run_hook_capture "$TMPDIR/enabled.conf" "$TMPDIR/prepare.out" prepare 4242
+
+check_fail "prepare removes stale state for a reused PID" \
+    test -e "$TMPDIR/state-enabled/4242"
+check "prepare reports the orphan pre snapshot" \
+    grep -Fq 'orphan pre snapshot 95' "$TMPDIR/prepare.out"
+
+dead_pid=$(sh -c 'echo $$')
+mkdir -p "$TMPDIR/state-enabled/$dead_pid"
+printf '96\n' > "$TMPDIR/state-enabled/$dead_pid/pre"
+run_hook_capture "$TMPDIR/enabled.conf" "$TMPDIR/prepare-dead.out" prepare 4242
+
+check_fail "prepare removes state for dead PIDs" \
+    test -e "$TMPDIR/state-enabled/$dead_pid"
+check "prepare reports orphan snapshots from dead PIDs" \
+    grep -Fq 'orphan pre snapshot 96' "$TMPDIR/prepare-dead.out"
+
+sleep 60 &
+live_pid=$!
+live_start=$(sed 's/^.*) //' "/proc/$live_pid/stat" | awk '{print $20}')
+mkdir -p "$TMPDIR/state-enabled/$live_pid"
+printf '%s\n' "$live_start" > "$TMPDIR/state-enabled/$live_pid/pid_start"
+printf '97\n' > "$TMPDIR/state-enabled/$live_pid/pre"
+run_hook_capture "$TMPDIR/enabled.conf" "$TMPDIR/prepare-live.out" prepare 4242
+
+check "prepare preserves active transaction state" \
+    test -f "$TMPDIR/state-enabled/$live_pid/pre"
+printf '12345\n' > "$TMPDIR/state-enabled/$live_pid/pid_start"
+run_hook_capture "$TMPDIR/enabled.conf" "$TMPDIR/prepare-reused.out" prepare 4242
+
+check_fail "prepare cleans state from a reused PID" \
+    test -e "$TMPDIR/state-enabled/$live_pid"
+check "prepare reports orphan snapshots from reused PIDs" \
+    grep -Fq 'orphan pre snapshot 97' "$TMPDIR/prepare-reused.out"
+
+check_fail "pre fails when collector files are missing" \
+    run_hook_capture "$TMPDIR/enabled.conf" "$TMPDIR/no-packets.out" pre 4242
+check "pre logs a collector failure" \
+    grep -Fq 'collector did not provide package lists' "$TMPDIR/no-packets.out"
+
+mkdir -p "$TMPDIR/state-enabled/4242"
+: > "$TMPDIR/state-enabled/4242/packages-in"
+: > "$TMPDIR/state-enabled/4242/packages-out"
+run_hook_quiet "$TMPDIR/enabled.conf" pre 4242
+
+check_fail "skips a missing snapper config" \
+    test -e "$TMPDIR/state-enabled/4242"
+check "ignores post without a pre snapshot" \
+    run_hook_quiet "$TMPDIR/enabled.conf" post 4242
+
+mkdir -p "$TMPDIR/state-disabled/4242"
+printf '77\n' > "$TMPDIR/state-disabled/4242/pre"
+printf 'test\n' > "$TMPDIR/state-disabled/4242/desc"
+printf '1\n' > "$TMPDIR/state-disabled/4242/version"
+printf 'root\n' > "$TMPDIR/state-disabled/4242/config"
+printf 'number\n' > "$TMPDIR/state-disabled/4242/cleanup"
+run_hook_quiet "$TMPDIR/disabled.conf" post 4242
+
+check_fail "post pairs pre snapshot after plugin disabled" \
+    test -e "$TMPDIR/state-disabled/4242"
+
+mkdir -p "$TMPDIR/state-disabled/4242"
+printf '78\n' > "$TMPDIR/state-disabled/4242/pre"
+printf 'test\n' > "$TMPDIR/state-disabled/4242/desc"
+printf '99\n' > "$TMPDIR/state-disabled/4242/version"
+version_rc=0
+run_hook_capture "$TMPDIR/disabled.conf" "$TMPDIR/version.out" post 4242 || version_rc=$?
+
+check_fail "rejects unsupported state versions" \
+    test "$version_rc" -eq 0
+check "keeps state with unsupported version for inspection" \
+    test -f "$TMPDIR/state-disabled/4242/version"
+
+cat > "$TMPDIR/bin/snapper" <<'EOF'
+#!/bin/sh
+for arg in "$@"; do
+    if [ "$arg" = "post" ]; then
+        exit 1
+    fi
+done
+exit 0
+EOF
+chmod +x "$TMPDIR/bin/snapper"
+
+mkdir -p "$TMPDIR/state-enabled/4242"
+printf '81\n' > "$TMPDIR/state-enabled/4242/pre"
+printf 'test\n' > "$TMPDIR/state-enabled/4242/desc"
+printf '1\n' > "$TMPDIR/state-enabled/4242/version"
+printf 'root\n' > "$TMPDIR/state-enabled/4242/config"
+printf 'number\n' > "$TMPDIR/state-enabled/4242/cleanup"
+post_rc=0
+run_hook_capture "$TMPDIR/enabled.conf" "$TMPDIR/post-fail.out" post 4242 || post_rc=$?
+
+check_fail "post fails when snapper create fails" \
+    test "$post_rc" -eq 0
+check "post keeps state when snapper create fails" \
+    test -f "$TMPDIR/state-enabled/4242/pre"
+check_fail "rejects invalid PID arguments" \
+    run_hook_quiet "$TMPDIR/enabled.conf" pre abc

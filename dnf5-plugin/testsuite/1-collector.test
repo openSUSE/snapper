@@ -1,0 +1,96 @@
+#!/bin/bash
+set -e
+set -u
+
+MYDIR=$(cd "$(dirname "$0")" && pwd)
+COLLECTOR="$MYDIR/../snapper-dnf5-collector"
+
+if ! type -P python3 >/dev/null; then
+    echo "1..0 # SKIP python3 is not installed"
+    exit
+fi
+
+TMPDIR=$(mktemp -d)
+trap 'rm -rf "$TMPDIR"' EXIT
+
+COUNT=0
+echo 1..9
+
+check() {
+    COUNT=$((COUNT + 1))
+    if "${@:2}"; then
+        echo "ok $COUNT - $1"
+    else
+        echo "not ok $COUNT - $1"
+    fi
+}
+
+check_fail() {
+    COUNT=$((COUNT + 1))
+    if ! "${@:2}"; then
+        echo "ok $COUNT - $1"
+    else
+        echo "not ok $COUNT - $1"
+    fi
+}
+
+run_collector() {
+    local config=$1 out=$2 pid=$3
+    env SNAPPER_PLUGIN_CONFIG_FILE="$config" \
+        python3 "$COLLECTOR" "$pid" > "$out"
+}
+
+cat > "$TMPDIR/enabled.conf" <<EOF
+[main]
+enabled = true
+state_dir = $TMPDIR/state-enabled
+EOF
+
+cat > "$TMPDIR/disabled.conf" <<EOF
+[main]
+enabled = false
+state_dir = $TMPDIR/state-disabled
+EOF
+
+REPLY='{"status":"OK","return":{"trans_packages":[{"action":"I","name":"sl","direction":"IN"},{"action":"R","name":"cowsay","direction":"OUT"}]}}'
+
+mkdir -p "$TMPDIR/state-enabled/1234"
+printf '99\n' > "$TMPDIR/state-enabled/1234/pre"
+printf 'stale\n' > "$TMPDIR/state-enabled/1234/desc"
+
+printf '%s\n' "$REPLY" | \
+    run_collector "$TMPDIR/enabled.conf" "$TMPDIR/request.json" 1234
+
+check "asks libdnf5 for the transaction packages" \
+    grep -Fq '"domain":"trans_packages"' "$TMPDIR/request.json"
+check "writes incoming packages" \
+    grep -Fxq 'I sl' "$TMPDIR/state-enabled/1234/packages-in"
+check "writes outgoing packages" \
+    grep -Fxq 'R cowsay' "$TMPDIR/state-enabled/1234/packages-out"
+check_fail "clears stale files for a reused PID" \
+    test -e "$TMPDIR/state-enabled/1234/pre"
+
+printf '%s\n' "$REPLY" | \
+    run_collector "$TMPDIR/disabled.conf" "$TMPDIR/disabled.out" 1234
+
+check_fail "does not create state when disabled" \
+    test -e "$TMPDIR/state-disabled/1234"
+check_fail "does not talk to libdnf5 when disabled" \
+    test -s "$TMPDIR/disabled.out"
+
+run_collector_missing() {
+    printf '%s\n' "$REPLY" | \
+        env SNAPPER_PLUGIN_CONFIG_FILE="$TMPDIR/missing.conf" \
+        python3 "$COLLECTOR" 1234 > "$TMPDIR/missing.out" 2>&1
+}
+
+check_fail "fails without a config file" run_collector_missing
+check "logs a critical error without a config file" \
+    grep -Fq '"level":"CRITICAL"' "$TMPDIR/missing.out"
+
+run_collector_bad_pid() {
+    env SNAPPER_PLUGIN_CONFIG_FILE="$TMPDIR/enabled.conf" \
+        python3 "$COLLECTOR" abc >/dev/null 2>&1
+}
+
+check_fail "rejects invalid PID arguments" run_collector_bad_pid
