@@ -42,6 +42,15 @@ important_packages =
 
 
 class ConfigTests(unittest.TestCase):
+    def setUp(self):
+        # Keep unit tests hermetic: never merge with a factory config
+        # installed on the machine running the tests.
+        patcher = mock.patch.object(
+            action, "DEFAULT_CONFIG", "/nonexistent/factory.conf"
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_valid_config(self):
         with tempfile.TemporaryDirectory() as tmp:
             config = action.Config.load(write_config(tmp, VALID_CONFIG))
@@ -146,6 +155,44 @@ class ConfigTests(unittest.TestCase):
         )
 
 
+    def test_partial_override_merges_over_factory(self):
+        factory = Path(__file__).resolve().parent.parent / "dnf5-action.conf"
+        if not factory.exists():
+            self.skipTest("factory config not available in build directory")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_config(tmp, "[main]\nfail_on_error = true\n")
+            config = action.Config.load(path, factory_path=str(factory))
+        self.assertTrue(config.fail_on_error)
+        self.assertTrue(config.enabled)
+        self.assertEqual(config.snapper_config, "root")
+        self.assertIn("kernel*", config.important_packages)
+
+    def test_inline_comments_are_supported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_config(
+                tmp,
+                VALID_CONFIG.replace(
+                    "enabled = true", "enabled = true # keep snapshots on"
+                ).replace(
+                    "fail_on_error = false", "fail_on_error = false ; default"
+                ),
+            )
+            config = action.Config.load(path)
+        self.assertTrue(config.enabled)
+        self.assertFalse(config.fail_on_error)
+
+    def test_unknown_keys_warn_instead_of_failing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_config(
+                tmp, VALID_CONFIG + "fail_on_eror = true\n[other]\nx = 1\n"
+            )
+            config = action.Config.load(path, factory_path="/nonexistent/factory")
+        self.assertFalse(config.fail_on_error)
+        self.assertEqual(len(config.warnings), 2)
+        self.assertIn("fail_on_eror", config.warnings[0])
+        self.assertIn("[other]", config.warnings[1])
+
+
 class ChannelTests(unittest.TestCase):
     def test_transaction_packages(self):
         reply = (
@@ -178,14 +225,69 @@ class ChannelTests(unittest.TestCase):
         replies = (
             '{"status":"OK","return":{}}\n'
             '{"status":"OK","return":{"actions_vars":'
-            '[{"name":"pre_number","value":"42"}]}}\n'
+            '[{"name":"snapper_dnf5_pre_number","value":"42"}]}}\n'
         )
         output = io.StringIO()
         channel = action.ActionsChannel(io.StringIO(replies), output)
-        channel.set_action_var("pre_number", "42")
-        self.assertEqual(channel.get_action_var("pre_number"), "42")
+        channel.set_action_var(action.VAR_PRE_NUMBER, "42")
+        self.assertEqual(channel.get_action_var(action.VAR_PRE_NUMBER), "42")
         self.assertIn('"op":"set"', output.getvalue())
         self.assertIn('"domain":"actions_vars"', output.getvalue())
+        self.assertIn('"name":"snapper_dnf5_pre_number"', output.getvalue())
+
+    def test_real_reply_format_for_get_set_and_log(self):
+        # libdnf5 replies carry op=reply, requested_op and domain; the
+        # log reply has domain "log" and no return value.
+        replies = (
+            '{"op":"reply","requested_op":"set","domain":"actions_vars",'
+            '"status":"OK","return":{}}\n'
+            '{"op":"reply","requested_op":"get","domain":"actions_vars",'
+            '"status":"OK","return":{"actions_vars":'
+            '[{"name":"snapper_dnf5_pre_number","value":"42"}]}}\n'
+            '{"op":"reply","requested_op":"log","domain":"log",'
+            '"status":"OK"}\n'
+        )
+        output = io.StringIO()
+        channel = action.ActionsChannel(io.StringIO(replies), output)
+        channel.set_action_var(action.VAR_PRE_NUMBER, "42")
+        self.assertEqual(channel.get_action_var(action.VAR_PRE_NUMBER), "42")
+        channel.log("WARNING", "hello")
+        self.assertIn('"op":"log"', output.getvalue())
+
+    def test_mismatched_requested_op_raises_channel_error(self):
+        reply = (
+            '{"op":"reply","requested_op":"set","domain":"actions_vars",'
+            '"status":"OK","return":{}}\n'
+        )
+        channel = action.ActionsChannel(io.StringIO(reply), io.StringIO())
+        with self.assertRaises(action.ChannelError):
+            channel.get_action_var(action.VAR_PRE_NUMBER)
+
+    def test_malformed_actions_vars_raise_channel_error(self):
+        for reply in (
+            '{"status":"OK","return":{"actions_vars":42}}\n',
+            '{"status":"OK","return":{"actions_vars":[42]}}\n',
+            '{"status":"OK","return":{"actions_vars":'
+            '[{"name":"snapper_dnf5_pre_number","value":42}]}}\n',
+        ):
+            channel = action.ActionsChannel(io.StringIO(reply), io.StringIO())
+            with self.assertRaises(action.ChannelError):
+                channel.get_action_var(action.VAR_PRE_NUMBER)
+
+    def test_malformed_return_raises_channel_error(self):
+        reply = '{"status":"OK","return":42}\n'
+        channel = action.ActionsChannel(io.StringIO(reply), io.StringIO())
+        with self.assertRaises(action.ChannelError):
+            channel.transaction_packages()
+
+    def test_malformed_trans_packages_raise_channel_error(self):
+        reply = (
+            '{"status":"OK","return":{"trans_packages":'
+            '[{"action":"I","name":42,"direction":"IN"}]}}\n'
+        )
+        channel = action.ActionsChannel(io.StringIO(reply), io.StringIO())
+        with self.assertRaises(action.ChannelError):
+            channel.transaction_packages()
 
 
 class SnapperClientTests(unittest.TestCase):
@@ -199,6 +301,12 @@ class SnapperClientTests(unittest.TestCase):
         self.assertEqual(number, 42)
         args = run.call_args[0][0]
         self.assertEqual(args[0], "/usr/bin/snapper")
+        # Snapper must not inherit the JSON channel, output decoding is
+        # pinned, and there is deliberately no timeout.
+        self.assertEqual(run.call_args[1]["stdin"], subprocess.DEVNULL)
+        self.assertEqual(run.call_args[1]["encoding"], "utf-8")
+        self.assertEqual(run.call_args[1]["errors"], "replace")
+        self.assertNotIn("timeout", run.call_args[1])
         self.assertIn("-p", args)
         self.assertIn("important=yes", args)
         self.assertIn("dnf5 install sl", args)
@@ -309,6 +417,11 @@ class DescriptionTests(unittest.TestCase):
         self.assertTrue(action.is_important_transaction(packages, ("kernel*",)))
         self.assertFalse(action.is_important_transaction(packages, ("glibc*",)))
 
+    def test_important_patterns_match_outgoing_packages(self):
+        # Removing a critical package counts too, like the zypp plugin.
+        packages = [action.TransactionPackage("E", "kernel-core", "OUT")]
+        self.assertTrue(action.is_important_transaction(packages, ("kernel*",)))
+
 
 class FakeChannel:
     def __init__(self, packages=None, package_error=None, variables=None):
@@ -318,10 +431,13 @@ class FakeChannel:
         self.logs = []
         self.stop_message = None
         self.cleared = 0
+        self.set_order = []
 
     def clear_action_vars(self):
+        # Like the real channel, only our namespaced variables are cleared.
         self.cleared += 1
-        self.vars.clear()
+        for name in action.MANAGED_VARS:
+            self.vars.pop(name, None)
 
     def log(self, level, message):
         self.logs.append((level, message))
@@ -335,6 +451,7 @@ class FakeChannel:
         return self.vars.get(name)
 
     def set_action_var(self, name, value):
+        self.set_order.append(name)
         if value is None:
             self.vars.pop(name, None)
         else:
@@ -369,6 +486,13 @@ class FakeClient:
 
 
 class HandlerTests(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(
+            action, "DEFAULT_CONFIG", "/nonexistent/factory.conf"
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_pre_success_stores_state(self):
         packages = [action.TransactionPackage("I", "kernel-core", "IN")]
         channel = FakeChannel(packages=packages)
@@ -384,9 +508,13 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(channel.cleared, 1)
         self.assertEqual(client.calls[0][0], "pre")
         self.assertTrue(client.calls[0][4])
-        self.assertEqual(channel.vars["pre_number"], "42")
-        self.assertEqual(channel.vars["description"], "dnf install kernel-core")
-        self.assertEqual(channel.vars["important"], "yes")
+        self.assertEqual(channel.vars[action.VAR_PRE_NUMBER], "42")
+        self.assertEqual(
+            channel.vars[action.VAR_DESCRIPTION], "dnf install kernel-core"
+        )
+        self.assertEqual(channel.vars[action.VAR_IMPORTANT], "yes")
+        # pre_number is the commit marker: stored last.
+        self.assertEqual(channel.set_order[-1], action.VAR_PRE_NUMBER)
 
     def test_pre_degrades_when_package_query_fails(self):
         channel = FakeChannel(package_error="broken channel")
@@ -397,7 +525,7 @@ class HandlerTests(unittest.TestCase):
         self.assertIn("WARNING", [level for level, _ in channel.logs])
         self.assertEqual(client.calls[0][3], "dnf5 transaction")
         self.assertFalse(client.calls[0][4])
-        self.assertEqual(channel.vars["important"], "no")
+        self.assertEqual(channel.vars[action.VAR_IMPORTANT], "no")
 
     def test_pre_skips_when_removing_action_package(self):
         packages = [
@@ -451,11 +579,12 @@ class HandlerTests(unittest.TestCase):
     def test_post_success_pairs_snapshot_and_clears_state(self):
         channel = FakeChannel(
             variables={
-                "pre_number": "42",
-                "snapper_config": "root",
-                "cleanup_algorithm": "number",
-                "description": "dnf5 install sl",
-                "important": "yes",
+                action.VAR_PRE_NUMBER: "42",
+                action.VAR_SNAPPER_CONFIG: "root",
+                action.VAR_CLEANUP_ALGORITHM: "number",
+                action.VAR_DESCRIPTION: "dnf5 install sl",
+                action.VAR_IMPORTANT: "yes",
+                "other_action_var": "keep me",
             }
         )
         client = FakeClient()
@@ -464,7 +593,35 @@ class HandlerTests(unittest.TestCase):
             client.calls,
             [("post", "root", "number", "dnf5 install sl", True, 42)],
         )
-        self.assertEqual(channel.vars, {})
+        # Only our namespaced variables are cleared.
+        self.assertEqual(channel.vars, {"other_action_var": "keep me"})
+
+    def test_post_rejects_invalid_state(self):
+        base = {
+            action.VAR_PRE_NUMBER: "42",
+            action.VAR_SNAPPER_CONFIG: "root",
+            action.VAR_CLEANUP_ALGORITHM: "number",
+            action.VAR_DESCRIPTION: "dnf5 install sl",
+            action.VAR_IMPORTANT: "yes",
+        }
+        for key, value in (
+            (action.VAR_PRE_NUMBER, "not-a-number"),
+            (action.VAR_PRE_NUMBER, "0"),
+            (action.VAR_SNAPPER_CONFIG, "../etc"),
+            (action.VAR_CLEANUP_ALGORITHM, "bogus"),
+            (action.VAR_IMPORTANT, "maybe"),
+        ):
+            variables = dict(base)
+            variables[key] = value
+            channel = FakeChannel(variables=variables)
+            client = FakeClient()
+            action.handle_post(channel, client, 1234)
+            self.assertEqual(client.calls, [], (key, value))
+            self.assertIsNone(channel.stop_message)
+            self.assertTrue(
+                any(level == "WARNING" for level, _ in channel.logs), (key, value)
+            )
+            self.assertEqual(channel.vars, {}, (key, value))
 
     def test_post_without_pre_state_is_noop(self):
         channel = FakeChannel()
@@ -476,11 +633,11 @@ class HandlerTests(unittest.TestCase):
     def test_post_failure_warns_and_never_stops(self):
         channel = FakeChannel(
             variables={
-                "pre_number": "42",
-                "snapper_config": "root",
-                "cleanup_algorithm": "",
-                "description": "dnf5 install sl",
-                "important": "no",
+                action.VAR_PRE_NUMBER: "42",
+                action.VAR_SNAPPER_CONFIG: "root",
+                action.VAR_CLEANUP_ALGORITHM: "",
+                action.VAR_DESCRIPTION: "dnf5 install sl",
+                action.VAR_IMPORTANT: "no",
             }
         )
         client = FakeClient(error="snapper locked")

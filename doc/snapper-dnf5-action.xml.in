@@ -27,14 +27,22 @@
     skipped.</para>
 
     <para>Transactions matching <option>important_packages</option> are marked
-    with <literal>important=yes</literal>. The actions file sets
+    with <literal>important=yes</literal>; both incoming and outgoing
+    packages are considered, so removing or obsoleting a critical package
+    counts just like installing one. The actions file sets
     <literal>raise_error=0</literal>, so action process errors (startup
     failure, non-zero exit, signal or JSON communication error) are logged and
     do not fail the DNF5 transaction. Setting <option>fail_on_error</option>
-    makes a failed pre snapshot send the JSON <literal>stop</literal>
-    operation, which aborts the transaction regardless of
-    <literal>raise_error</literal>; post snapshot failures never fail the
-    transaction.</para>
+    only covers a controlled failure to create the pre snapshot: it then
+    sends the JSON <literal>stop</literal> operation, which aborts the
+    transaction regardless of <literal>raise_error</literal>. Configuration
+    errors, action process errors and post snapshot failures are never
+    fatal, so a broken configuration cannot block package management,
+    including removing this package itself.</para>
+
+    <para>Snapper is invoked synchronously, without a timeout. A snapshot
+    that takes long because of slow I/O therefore delays the transaction
+    instead of being killed by an arbitrary limit.</para>
   </refsect1>
 
   <refsect1 id='files'>
@@ -43,8 +51,8 @@
       <varlistentry>
 	<term><filename>/etc/snapper/dnf5-action.conf</filename></term>
 	<listitem>
-	  <para>Local configuration file. If present, it is used instead of the
-	  factory fallback.</para>
+	  <para>Local configuration file. Keys set here override the factory
+	  configuration per key; keys not set keep their factory values.</para>
 	</listitem>
       </varlistentry>
       <varlistentry>
@@ -69,7 +77,8 @@
       <varlistentry>
 	<term><envar>SNAPPER_DNF5_ACTION_CONFIG</envar></term>
 	<listitem>
-	  <para>Overrides the configuration file path.</para>
+	  <para>Overrides the local configuration file path. It is still merged
+	  per key over the factory configuration.</para>
 	</listitem>
       </varlistentry>
     </variablelist>

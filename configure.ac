@@ -131,6 +131,14 @@ AC_ARG_ENABLE([dnf5], AS_HELP_STRING([--enable-dnf5], [Enable DNF5 plugin suppor
 		[with_dnf5=$enableval], [with_dnf5=no])
 AM_CONDITIONAL(HAVE_DNF5, [test "x$with_dnf5" = "xyes"])
 
+if test "x$with_dnf5" = "xyes"; then
+	AC_PATH_PROG([PYTHON3], [python3])
+	if test -z "$PYTHON3"; then
+		AC_MSG_ERROR([python3 is required for --enable-dnf5])
+	fi
+fi
+AC_SUBST([PYTHON3])
+
 AC_ARG_ENABLE([systemd], AS_HELP_STRING([--disable-systemd], [Disable systemd support]),
 		[enable_systemd=$enableval], [enable_systemd=yes])
 AM_CONDITIONAL(ENABLE_SYSTEMD, [test "x$enable_systemd" = "xyes"])

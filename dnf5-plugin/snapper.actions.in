@@ -4,5 +4,5 @@
 # enabled=host-only skips --installroot transactions; raise_error=0 logs
 # process errors and keeps DNF5 running; fail_on_error uses the stop op.
 
-pre_transaction:::enabled=host-only raise_error=0 mode=json:/usr/lib/snapper/snapper-dnf5-action pre ${pid}
-post_transaction:::enabled=host-only raise_error=0 mode=json:/usr/lib/snapper/snapper-dnf5-action post ${pid}
+pre_transaction:::enabled=host-only raise_error=0 mode=json:@PREFIX@/lib/snapper/snapper-dnf5-action pre ${pid}
+post_transaction:::enabled=host-only raise_error=0 mode=json:@PREFIX@/lib/snapper/snapper-dnf5-action post ${pid}

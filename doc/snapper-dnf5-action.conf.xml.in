@@ -20,11 +20,18 @@
 
   <refsect1 id='description'>
     <title>DESCRIPTION</title>
-    <para>The file <filename>/etc/snapper/dnf5-action.conf</filename> or as a
-    fallback <filename>/usr/share/snapper/dnf5-action.conf</filename> contains
-    the configuration for snapper-dnf5-action. The file uses INI syntax with a
-    single <literal>[main]</literal> section. Lines starting with a number
-    sign or semicolon are comments.</para>
+    <para>The factory file
+    <filename>/usr/share/snapper/dnf5-action.conf</filename> contains the
+    default configuration for snapper-dnf5-action. The local file
+    <filename>/etc/snapper/dnf5-action.conf</filename> overrides it per key:
+    only the keys set locally replace the factory values, so a minimal
+    local file keeps the factory <option>important_packages</option> list.
+    Both files use INI syntax with a single <literal>[main]</literal>
+    section. Lines starting with a number sign or semicolon are comments,
+    and inline comments after a value are supported as well, so values
+    cannot contain number sign or semicolon characters.
+    Unknown sections and keys are ignored and reported as warnings, so a
+    typo does not silently change behavior or block transactions.</para>
   </refsect1>
 
   <refsect1 id='options'>
@@ -55,17 +62,21 @@
       <varlistentry>
 	<term><option>fail_on_error</option></term>
 	<listitem>
-	  <para>Boolean to stop the DNF5 transaction when the pre snapshot
-	  fails by sending the JSON <literal>stop</literal> operation. Action
-	  process errors covered by <literal>raise_error=0</literal> and post
-	  snapshot failures are never fatal. Default is false.</para>
+	  <para>Boolean to stop the DNF5 transaction when creating the pre
+	  snapshot fails in a controlled way, by sending the JSON
+	  <literal>stop</literal> operation. This is the only fatal case:
+	  configuration errors, action process errors covered by
+	  <literal>raise_error=0</literal>, failure to store the pre snapshot
+	  state and post snapshot failures are logged and never stop the
+	  transaction. Default is false.</para>
 	</listitem>
       </varlistentry>
       <varlistentry>
 	<term><option>important_packages</option></term>
 	<listitem>
 	  <para>Shell-style glob patterns that mark a snapshot with
-	  <literal>important=yes</literal> when a package name matches. They can
+	  <literal>important=yes</literal> when an incoming or outgoing package
+	  name matches. They can
 	  be written as a bracketed comma-separated list or as whitespace or
 	  comma separated values; continuation lines must be indented. An empty
 	  list disables the important flag. The default is a bracketed
@@ -81,7 +92,8 @@
       <varlistentry>
 	<term><envar>SNAPPER_DNF5_ACTION_CONFIG</envar></term>
 	<listitem>
-	  <para>Overrides the configuration file path.</para>
+	  <para>Overrides the local configuration file path. It is still merged
+	  per key over the factory configuration.</para>
 	</listitem>
       </varlistentry>
     </variablelist>
