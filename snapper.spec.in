@@ -407,11 +407,14 @@ done
 
 %if 0%{?fedora_version} >= 44 || 0%{?suse_version} >= 1699
 %package -n snapper-dnf5-action
+# >= 5.4.0: JSON log/stop operations and multi-directory plugin config
+# discovery are required for the actions file installed under datadir.
 Requires:       libdnf5-plugin-actions >= 5.4.0
 Requires:       python3
 Requires:       snapper = %version
 Summary:        A DNF5 action for calling snapper
 Group:          System/Packages
+BuildArch:      noarch
 
 %description -n snapper-dnf5-action
 This package contains an action for the libdnf5 actions plugin that makes

@@ -24,7 +24,8 @@
     actions plugin. It creates Snapper pre and post snapshots around DNF5
     transactions, including command line, PackageKit, dnf5daemon and offline
     transactions. Transactions in an alternative install root are
-    skipped.</para>
+    skipped. Empty transactions and transactions that only change package
+    installation reasons do not modify files and are skipped as well.</para>
 
     <para>Transactions matching <option>important_packages</option> are marked
     with <literal>important=yes</literal>; both incoming and outgoing

@@ -573,6 +573,18 @@ def handle_pre(channel, client, pid, config_path=None):
         channel.log("NOTICE", "skipping snapshot while removing the Snapper DNF5 action")
         return
 
+    # Empty transactions and reason-only changes do not modify files, so a
+    # snapshot pair would only be noise. The degraded case still snapshots,
+    # because the real transaction contents are unknown.
+    if not degraded and not any(
+        package.direction == "IN" or package.action in ("E", "O")
+        for package in packages
+    ):
+        channel.log(
+            "NOTICE", "skipping snapshot, transaction has no filesystem changes"
+        )
+        return
+
     description = "dnf5 transaction" if degraded else describe_transaction(pid, packages)
     important = False if degraded else is_important_transaction(
         packages, config.important_packages

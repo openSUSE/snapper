@@ -539,8 +539,28 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(client.calls, [])
         self.assertTrue(any(level == "NOTICE" for level, _ in channel.logs))
 
-    def test_pre_failure_is_not_fatal_by_default(self):
+    def test_pre_skips_empty_transaction(self):
         channel = FakeChannel(packages=[])
+        client = FakeClient()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_config(tmp, VALID_CONFIG)
+            action.handle_pre(channel, client, 1234, config_path=path)
+        self.assertEqual(client.calls, [])
+        self.assertTrue(any(level == "NOTICE" for level, _ in channel.logs))
+
+    def test_pre_skips_reason_change_only_transaction(self):
+        packages = [action.TransactionPackage("C", "sl", "OUT")]
+        channel = FakeChannel(packages=packages)
+        client = FakeClient()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_config(tmp, VALID_CONFIG)
+            action.handle_pre(channel, client, 1234, config_path=path)
+        self.assertEqual(client.calls, [])
+        self.assertTrue(any(level == "NOTICE" for level, _ in channel.logs))
+
+    def test_pre_failure_is_not_fatal_by_default(self):
+        packages = [action.TransactionPackage("I", "sl", "IN")]
+        channel = FakeChannel(packages=packages)
         client = FakeClient(error="snapper failed")
         with tempfile.TemporaryDirectory() as tmp:
             path = write_config(tmp, VALID_CONFIG)
@@ -550,7 +570,8 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(channel.vars, {})
 
     def test_pre_failure_stops_transaction_when_configured(self):
-        channel = FakeChannel(packages=[])
+        packages = [action.TransactionPackage("I", "sl", "IN")]
+        channel = FakeChannel(packages=packages)
         client = FakeClient(error="snapper failed")
         with tempfile.TemporaryDirectory() as tmp:
             path = write_config(
