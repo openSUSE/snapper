@@ -21,9 +21,9 @@
   <refsect1 id='description'>
     <title>DESCRIPTION</title>
     <para>The factory file
-    <filename>/usr/share/snapper/dnf5-action.conf</filename> contains the
+    <filename>@prefix@/share/snapper/dnf5-action.conf</filename> contains the
     default configuration for snapper-dnf5-action. The local file
-    <filename>/etc/snapper/dnf5-action.conf</filename> overrides it per key:
+    <filename>@sysconfdir@/snapper/dnf5-action.conf</filename> overrides it per key:
     only the keys set locally replace the factory values, so a minimal
     local file keeps the factory <option>important_packages</option> list.
     Both files use INI syntax with a single <literal>[main]</literal>

@@ -50,20 +50,20 @@
     <title>FILES</title>
     <variablelist>
       <varlistentry>
-	<term><filename>/etc/snapper/dnf5-action.conf</filename></term>
+	<term><filename>@sysconfdir@/snapper/dnf5-action.conf</filename></term>
 	<listitem>
 	  <para>Local configuration file. Keys set here override the factory
 	  configuration per key; keys not set keep their factory values.</para>
 	</listitem>
       </varlistentry>
       <varlistentry>
-	<term><filename>/usr/share/snapper/dnf5-action.conf</filename></term>
+	<term><filename>@prefix@/share/snapper/dnf5-action.conf</filename></term>
 	<listitem>
 	  <para>Factory fallback configuration file.</para>
 	</listitem>
       </varlistentry>
       <varlistentry>
-	<term><filename>/usr/share/dnf5/libdnf.plugins.conf.d/actions.d/snapper.actions</filename></term>
+	<term><filename>@prefix@/share/dnf5/libdnf.plugins.conf.d/actions.d/snapper.actions</filename></term>
 	<listitem>
 	  <para>libdnf5 actions definitions for the pre and post transaction
 	  hooks.</para>
