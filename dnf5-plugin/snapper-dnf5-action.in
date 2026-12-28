@@ -310,21 +310,75 @@ def _format_package_count(count):
     return "1 package" if count == 1 else "%d packages" % count
 
 
+def _format_summary(prefix, verb, count, first):
+    """Build descriptions such as 'dnf update 2 packages (kernel +1)'."""
+    if first and count == 1:
+        return "%s %s %s" % (prefix, verb, first)
+    if first:
+        return "%s %s %s (%s +%d)" % (
+            prefix,
+            verb,
+            _format_package_count(count),
+            first,
+            count - 1,
+        )
+    return "%s %s %s" % (prefix, verb, _format_package_count(count))
+
+
+def _is_offline_transaction(args):
+    """Return True for the 'dnf5 offline _execute' replay process."""
+    return any(
+        args[index : index + 2] == ["offline", "_execute"]
+        for index in range(len(args) - 1)
+    )
+
+
 def describe_transaction(pid, packages):
-    """Use the CLI command line or a short daemon/package summary."""
+    """Summarize the dominant action for CLI, GUI and offline transactions."""
     args = read_cmdline(pid)
     executable = os.path.basename(args[0]) if args else ""
-    count = _format_package_count(len(packages))
-    if executable == "packagekitd" or "packagekit" in executable:
-        return "packagekit: %s" % count
-    if "dnf5daemon" in executable:
-        return "dnf5daemon: %s" % count
-    if executable in ("dnf", "dnf5") or "dnf5" in executable:
-        if args:
-            return " ".join([executable] + args[1:])
-    if executable:
-        return "%s: %s" % (executable, count)
-    return "transaction: %s" % count
+
+    # libdnf5 direction is authoritative for in/out counts.
+    inbound = [package for package in packages if package.direction == "IN"]
+    outbound = [package for package in packages if package.direction == "OUT"]
+    counts = {"I": 0, "U": 0, "D": 0, "R": 0}
+    for package in inbound:
+        if package.action in counts:
+            counts[package.action] += 1
+    first_in = inbound[0].name if inbound else ""
+    first_out = outbound[0].name if outbound else ""
+
+    if "packagekit" in executable or "dnf5daemon" in executable:
+        installs = counts["I"] + counts["D"] + counts["R"]
+        if counts["U"] and counts["U"] >= installs:
+            return _format_summary("GUI", "update", len(inbound), first_in)
+        if installs:
+            return _format_summary("GUI", "install", len(inbound), first_in)
+        if outbound:
+            return _format_summary("GUI", "remove", len(outbound), first_out)
+        return "GUI transaction"
+
+    prefix = "dnf offline" if _is_offline_transaction(args) else "dnf"
+    if inbound:
+        if (
+            counts["I"]
+            and counts["I"] >= counts["U"]
+            and counts["I"] >= counts["D"]
+            and counts["I"] >= counts["R"]
+        ):
+            verb = "install"
+        elif counts["U"] and counts["U"] >= counts["D"] and counts["U"] >= counts["R"]:
+            verb = "update"
+        elif counts["D"] and counts["D"] >= counts["R"]:
+            verb = "downgrade"
+        elif counts["R"]:
+            verb = "reinstall"
+        else:
+            verb = "transaction"
+        return _format_summary(prefix, verb, len(inbound), first_in)
+    if outbound:
+        return _format_summary(prefix, "remove", len(outbound), first_out)
+    return "%s transaction" % prefix
 
 
 def is_important_transaction(packages, patterns):

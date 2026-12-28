@@ -233,34 +233,76 @@ class SnapperClientTests(unittest.TestCase):
 
 
 class DescriptionTests(unittest.TestCase):
-    def test_cli_command_line(self):
-        with mock.patch.object(
-            action, "read_cmdline", return_value=["/usr/bin/dnf5", "install", "sl"]
-        ):
-            self.assertEqual(
-                action.describe_transaction(1, []), "dnf5 install sl"
-            )
+    def describe(self, cmdline, packages):
+        with mock.patch.object(action, "read_cmdline", return_value=cmdline):
+            return action.describe_transaction(1, packages)
 
-    def test_packagekit_summary(self):
-        with mock.patch.object(
-            action, "read_cmdline", return_value=["/usr/libexec/packagekitd"]
-        ):
-            self.assertEqual(
-                action.describe_transaction(1, [action.TransactionPackage("I", "sl", "IN")]),
-                "packagekit: 1 package",
-            )
+    def test_cli_single_package(self):
+        packages = [action.TransactionPackage("I", "sl", "IN")]
+        self.assertEqual(
+            self.describe(["/usr/bin/dnf5", "install", "sl"], packages),
+            "dnf install sl",
+        )
 
-    def test_dnf5daemon_summary(self):
+    def test_cli_multiple_updates(self):
         packages = [
-            action.TransactionPackage("I", "a", "IN"),
-            action.TransactionPackage("I", "b", "IN"),
+            action.TransactionPackage("U", "kernel", "IN"),
+            action.TransactionPackage("U", "glibc", "IN"),
         ]
-        with mock.patch.object(
-            action, "read_cmdline", return_value=["/usr/bin/dnf5daemon-server"]
-        ):
-            self.assertEqual(
-                action.describe_transaction(1, packages), "dnf5daemon: 2 packages"
-            )
+        self.assertEqual(
+            self.describe(["/usr/bin/dnf5", "update"], packages),
+            "dnf update 2 packages (kernel +1)",
+        )
+
+    def test_cli_remove(self):
+        packages = [
+            action.TransactionPackage("E", "tree", "OUT"),
+            action.TransactionPackage("E", "cowsay", "OUT"),
+        ]
+        self.assertEqual(
+            self.describe(["/usr/bin/dnf5", "remove"], packages),
+            "dnf remove 2 packages (tree +1)",
+        )
+
+    def test_gui_install(self):
+        packages = [action.TransactionPackage("I", "sl", "IN")]
+        self.assertEqual(
+            self.describe(["/usr/libexec/packagekitd"], packages),
+            "GUI install sl",
+        )
+
+    def test_gui_update(self):
+        packages = [
+            action.TransactionPackage("U", "kernel", "IN"),
+            action.TransactionPackage("U", "glibc", "IN"),
+        ]
+        self.assertEqual(
+            self.describe(["/usr/bin/dnf5daemon-server"], packages),
+            "GUI update 2 packages (kernel +1)",
+        )
+
+    def test_gui_remove(self):
+        packages = [
+            action.TransactionPackage("E", "tree", "OUT"),
+            action.TransactionPackage("E", "cowsay", "OUT"),
+        ]
+        self.assertEqual(
+            self.describe(["/usr/libexec/packagekitd"], packages),
+            "GUI remove 2 packages (tree +1)",
+        )
+
+    def test_offline_install(self):
+        packages = [action.TransactionPackage("I", "sl", "IN")]
+        self.assertEqual(
+            self.describe(["/usr/bin/dnf5", "offline", "_execute"], packages),
+            "dnf offline install sl",
+        )
+
+    def test_gui_empty_transaction(self):
+        self.assertEqual(
+            self.describe(["/usr/libexec/packagekitd"], []),
+            "GUI transaction",
+        )
 
     def test_important_patterns_match_package_names(self):
         packages = [action.TransactionPackage("I", "kernel-core", "IN")]
@@ -334,14 +376,16 @@ class HandlerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = write_config(tmp, VALID_CONFIG)
             with mock.patch.object(
-                action, "read_cmdline", return_value=["/usr/bin/dnf5", "update"]
+                action,
+                "read_cmdline",
+                return_value=["/usr/bin/dnf5", "install", "kernel-core"],
             ):
                 action.handle_pre(channel, client, 1234, config_path=path)
         self.assertEqual(channel.cleared, 1)
         self.assertEqual(client.calls[0][0], "pre")
         self.assertTrue(client.calls[0][4])
         self.assertEqual(channel.vars["pre_number"], "42")
-        self.assertEqual(channel.vars["description"], "dnf5 update")
+        self.assertEqual(channel.vars["description"], "dnf install kernel-core")
         self.assertEqual(channel.vars["important"], "yes")
 
     def test_pre_degrades_when_package_query_fails(self):
