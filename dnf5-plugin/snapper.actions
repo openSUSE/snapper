@@ -1,14 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (c) 2026 JMarcosHP
 # libdnf5 actions for automatic Snapper snapshots.
-# enabled=host-only skips --installroot transactions; raise_error=1 fails the
-# transaction when an action fails instead of continuing silently.
+# enabled=host-only skips --installroot transactions; raise_error=0 logs
+# process errors and keeps DNF5 running; fail_on_error uses the stop op.
 
-# prepare PID clears stale state before the collector writes new files.
-pre_transaction:::enabled=host-only raise_error=1:/usr/lib/snapper/snapper-dnf5-hook prepare ${pid}
-# JSON-mode collector runs next and writes packages-in/out for the hook.
-pre_transaction:::enabled=host-only raise_error=1 mode=json:/usr/lib/snapper/snapper-dnf5-collector ${pid}
-# pre PID creates the Snapper pre snapshot from the collector output.
-pre_transaction:::enabled=host-only raise_error=1:/usr/lib/snapper/snapper-dnf5-hook pre ${pid}
-# post PID is skipped if the package was removed during the transaction.
-post_transaction:::enabled=host-only raise_error=1:/usr/bin/sh -c if\ [\ -x\ /usr/lib/snapper/snapper-dnf5-hook\ ];\ then\ exec\ /usr/lib/snapper/snapper-dnf5-hook\ post\ ${pid};\ fi
+pre_transaction:::enabled=host-only raise_error=0 mode=json:/usr/lib/snapper/snapper-dnf5-action pre ${pid}
+post_transaction:::enabled=host-only raise_error=0 mode=json:/usr/lib/snapper/snapper-dnf5-action post ${pid}

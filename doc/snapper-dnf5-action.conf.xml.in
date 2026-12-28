@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<refentry id='snapper-dnf5-action.conf5'>
+
+  <refentryinfo>
+    <date>2026-12-27</date>
+  </refentryinfo>
+
+  <refmeta>
+    <refentrytitle>snapper-dnf5-action.conf</refentrytitle>
+    <manvolnum>5</manvolnum>
+    <refmiscinfo class='date'>2026-12-27</refmiscinfo>
+    <refmiscinfo class='version'>@VERSION@</refmiscinfo>
+    <refmiscinfo class='manual'>Filesystem Snapshot Management</refmiscinfo>
+  </refmeta>
+
+  <refnamediv>
+    <refname>snapper-dnf5-action.conf</refname>
+    <refpurpose>Configuration file for snapper-dnf5-action</refpurpose>
+  </refnamediv>
+
+  <refsect1 id='description'>
+    <title>DESCRIPTION</title>
+    <para>The file <filename>/etc/snapper/dnf5-action.conf</filename> or as a
+    fallback <filename>/usr/share/snapper/dnf5-action.conf</filename> contains
+    the configuration for snapper-dnf5-action. The file uses INI syntax with a
+    single <literal>[main]</literal> section. Lines starting with a number
+    sign or semicolon are comments.</para>
+  </refsect1>
+
+  <refsect1 id='options'>
+    <title>OPTIONS</title>
+    <variablelist>
+      <varlistentry>
+	<term><option>enabled</option></term>
+	<listitem>
+	  <para>Boolean to enable or disable automatic snapshots. Default is
+	  true.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>snapper_config</option></term>
+	<listitem>
+	  <para>Name of the Snapper config under
+	  <filename>/etc/snapper/configs/</filename>. Default is root.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>cleanup_algorithm</option></term>
+	<listitem>
+	  <para>Cleanup algorithm passed to snapper create: number, timeline or
+	  empty-pre-post. Leave the value blank to omit the option. Default is
+	  number.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>fail_on_error</option></term>
+	<listitem>
+	  <para>Boolean to stop the DNF5 transaction when the pre snapshot
+	  fails by sending the JSON <literal>stop</literal> operation. Action
+	  process errors covered by <literal>raise_error=0</literal> and post
+	  snapshot failures are never fatal. Default is false.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>important_packages</option></term>
+	<listitem>
+	  <para>Shell-style glob patterns that mark a snapshot with
+	  <literal>important=yes</literal> when a package name matches. They can
+	  be written as a bracketed comma-separated list or as whitespace or
+	  comma separated values; continuation lines must be indented. An empty
+	  list disables the important flag. The default is a bracketed
+	  list.</para>
+	</listitem>
+      </varlistentry>
+    </variablelist>
+  </refsect1>
+
+  <refsect1 id='environment'>
+    <title>ENVIRONMENT</title>
+    <variablelist>
+      <varlistentry>
+	<term><envar>SNAPPER_DNF5_ACTION_CONFIG</envar></term>
+	<listitem>
+	  <para>Overrides the configuration file path.</para>
+	</listitem>
+      </varlistentry>
+    </variablelist>
+  </refsect1>
+
+  <refsect1 id='homepage'>
+    <title>HOMEPAGE</title>
+    <para><ulink url='http://snapper.io/'>http://snapper.io/</ulink></para>
+  </refsect1>
+
+  <refsect1 id='authors'>
+    <title>AUTHORS</title>
+    <para>JMarcosHP <email>jehuherrerap@hotmail.com</email></para>
+  </refsect1>
+
+  <refsect1 id='see_also'>
+    <title>SEE ALSO</title>
+    <para>
+      <citerefentry><refentrytitle>snapper-dnf5-action</refentrytitle><manvolnum>8</manvolnum></citerefentry>,
+      <citerefentry><refentrytitle>snapper</refentrytitle><manvolnum>8</manvolnum></citerefentry>
+    </para>
+  </refsect1>
+
+</refentry>

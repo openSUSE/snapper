@@ -15,41 +15,48 @@
 
   <refnamediv>
     <refname>snapper-dnf5-action</refname>
-    <refpurpose>Snapper action for DNF5</refpurpose>
+    <refpurpose>Snapper action for DNF5 transactions</refpurpose>
   </refnamediv>
 
   <refsect1 id='description'>
     <title>DESCRIPTION</title>
-    <para>With the snapper-dnf5-action, snapper creates pre and post snapshots
-    whenever DNF5 installs, updates or removes packages. The plugin uses the
-    libdnf5 actions plugin to run helper commands before and after each
-    transaction. It covers command line, PackageKit, dnf5daemon and offline
-    transactions.</para>
+    <para><command>snapper-dnf5-action</command> is an action for the libdnf5
+    actions plugin. It creates Snapper pre and post snapshots around DNF5
+    transactions, including command line, PackageKit, dnf5daemon and offline
+    transactions. Transactions in an alternative install root are
+    skipped.</para>
 
-    <para>Transactions that match the configured patterns are marked as
-    important. An RPM SQLite WAL checkpoint is run before the post snapshot so
-    that a rollback does not lose the latest RPM database state.</para>
-
-    <para>Collector or hook failures are reported to DNF5 and fail the
-    transaction instead of continuing without snapshots. Stale transaction
-    state and unpaired pre snapshots left by an interrupted transaction are
-    cleaned up before the next transaction.</para>
+    <para>Transactions matching <option>important_packages</option> are marked
+    with <literal>important=yes</literal>. The actions file sets
+    <literal>raise_error=0</literal>, so action process errors (startup
+    failure, non-zero exit, signal or JSON communication error) are logged and
+    do not fail the DNF5 transaction. Setting <option>fail_on_error</option>
+    makes a failed pre snapshot send the JSON <literal>stop</literal>
+    operation, which aborts the transaction regardless of
+    <literal>raise_error</literal>; post snapshot failures never fail the
+    transaction.</para>
   </refsect1>
 
   <refsect1 id='files'>
     <title>FILES</title>
     <variablelist>
       <varlistentry>
-	<term><filename>/etc/snapper-plugin-dnf5.conf</filename></term>
+	<term><filename>/etc/snapper/dnf5-action.conf</filename></term>
 	<listitem>
-	  <para>Configuration file. See
-	  <citerefentry><refentrytitle>snapper-plugin-dnf5.conf</refentrytitle><manvolnum>5</manvolnum></citerefentry>.</para>
+	  <para>Local configuration file. If present, it is used instead of the
+	  factory fallback.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><filename>/usr/share/snapper/dnf5-action.conf</filename></term>
+	<listitem>
+	  <para>Factory fallback configuration file.</para>
 	</listitem>
       </varlistentry>
       <varlistentry>
 	<term><filename>/usr/share/dnf5/libdnf.plugins.conf.d/actions.d/snapper.actions</filename></term>
 	<listitem>
-	  <para>libdnf5 actions definitions for pre and post transaction
+	  <para>libdnf5 actions definitions for the pre and post transaction
 	  hooks.</para>
 	</listitem>
       </varlistentry>
@@ -60,9 +67,9 @@
     <title>ENVIRONMENT</title>
     <variablelist>
       <varlistentry>
-	<term><envar>SNAPPER_PLUGIN_CONFIG_FILE</envar></term>
+	<term><envar>SNAPPER_DNF5_ACTION_CONFIG</envar></term>
 	<listitem>
-	  <para>Overrides the path of the configuration file.</para>
+	  <para>Overrides the configuration file path.</para>
 	</listitem>
       </varlistentry>
     </variablelist>
@@ -81,7 +88,7 @@
   <refsect1 id='see_also'>
     <title>SEE ALSO</title>
     <para>
-      <citerefentry><refentrytitle>snapper-plugin-dnf5.conf</refentrytitle><manvolnum>5</manvolnum></citerefentry>,
+      <citerefentry><refentrytitle>snapper-dnf5-action.conf</refentrytitle><manvolnum>5</manvolnum></citerefentry>,
       <citerefentry><refentrytitle>snapper</refentrytitle><manvolnum>8</manvolnum></citerefentry>,
       <citerefentry role="nolink"><refentrytitle>dnf5</refentrytitle><manvolnum>8</manvolnum></citerefentry>
     </para>

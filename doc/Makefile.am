@@ -16,7 +16,7 @@ man_MANS += snapper-zypp-plugin.conf.5 snapper-zypp-plugin.8
 endif
 
 if HAVE_DNF5
-man_MANS += snapper-dnf5-action.8 snapper-plugin-dnf5.conf.5
+man_MANS += snapper-dnf5-action.8 snapper-dnf5-action.conf.5
 endif
 
 if ENABLE_ROLLBACK

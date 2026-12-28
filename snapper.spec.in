@@ -407,20 +407,10 @@ done
 
 %if 0%{?fedora_version} >= 44 || 0%{?suse_version} >= 1699
 %package -n snapper-dnf5-action
-Requires:       bash
-Requires:       coreutils
-Requires:       gawk
-Requires:       grep
 Requires:       libdnf5-plugin-actions >= 5.4.0
-%if 0%{?fedora_version}
-Requires:       procps-ng
-%else
-Requires:       procps
-%endif
 Requires:       python3
-Requires:       sed
 Requires:       snapper = %version
-Summary:        A DNF5 actions plugin for calling snapper
+Summary:        A DNF5 action for calling snapper
 Group:          System/Packages
 
 %description -n snapper-dnf5-action
@@ -428,12 +418,11 @@ This package contains an action for the libdnf5 actions plugin that makes
 filesystem snapshots with snapper during DNF5 transactions.
 
 %files -n snapper-dnf5-action
-%config(noreplace) %{_sysconfdir}/snapper-plugin-dnf5.conf
+%{_datadir}/snapper/dnf5-action.conf
 %{_datadir}/dnf5/libdnf.plugins.conf.d/actions.d/snapper.actions
-%{_prefix}/lib/snapper/snapper-dnf5-hook
-%{_prefix}/lib/snapper/snapper-dnf5-collector
+%{_prefix}/lib/snapper/snapper-dnf5-action
 %doc %{_mandir}/*/snapper-dnf5-action.8*
-%doc %{_mandir}/*/snapper-plugin-dnf5.conf.5*
+%doc %{_mandir}/*/snapper-dnf5-action.conf.5*
 %endif
 
 %package -n snapper-backup

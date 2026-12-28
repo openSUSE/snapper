@@ -260,7 +260,7 @@ AC_CONFIG_FILES([
 	doc/snapper-zypp-plugin.xml:doc/snapper-zypp-plugin.xml.in
 	doc/snapper-zypp-plugin.conf.xml:doc/snapper-zypp-plugin.conf.xml.in
 	doc/snapper-dnf5-action.xml:doc/snapper-dnf5-action.xml.in
-	doc/snapper-plugin-dnf5.conf.xml:doc/snapper-plugin-dnf5.conf.xml.in
+	doc/snapper-dnf5-action.conf.xml:doc/snapper-dnf5-action.conf.xml.in
 	doc/pam_snapper.xml:doc/pam_snapper.xml.in
 	doc/mksubvolume.xml:doc/mksubvolume.xml.in
 	po/Makefile

@@ -4,19 +4,31 @@
 
 SUBDIRS = . testsuite
 
-dnf5plugindir = /usr/lib/snapper
+SNAPPER_BIN = @SNAPPER_BIN@
 
-EXTRA_DIST = snapper-dnf5-hook snapper-dnf5-collector		\
-	snapper.actions snapper-plugin-dnf5.conf
+EXTRA_DIST = snapper-dnf5-action.in snapper.actions dnf5-action.conf
 
 if HAVE_DNF5
 
-dnf5plugin_SCRIPTS = snapper-dnf5-hook snapper-dnf5-collector
+BUILT_SOURCES = snapper-dnf5-action
 
-install-data-local:
+all-local: snapper-dnf5-action
+
+snapper-dnf5-action: $(srcdir)/snapper-dnf5-action.in Makefile
+	sed 's|@SNAPPER_BIN@|$(SNAPPER_BIN)|g' $< > $@
+	chmod 0755 $@
+
+install-data-local: snapper-dnf5-action
+	install -D -m 0755 snapper-dnf5-action $(DESTDIR)$(prefix)/lib/snapper/snapper-dnf5-action
 	install -D -m 644 $(srcdir)/snapper.actions $(DESTDIR)$(datadir)/dnf5/libdnf.plugins.conf.d/actions.d/snapper.actions
-	if test ! -e $(DESTDIR)/etc/snapper-plugin-dnf5.conf; then \
-		install -D -m 644 $(srcdir)/snapper-plugin-dnf5.conf $(DESTDIR)/etc/snapper-plugin-dnf5.conf; \
-	fi
+	install -D -m 644 $(srcdir)/dnf5-action.conf $(DESTDIR)$(datadir)/snapper/dnf5-action.conf
+
+uninstall-local:
+	rm -f $(DESTDIR)$(prefix)/lib/snapper/snapper-dnf5-action
+	rm -f $(DESTDIR)$(datadir)/dnf5/libdnf.plugins.conf.d/actions.d/snapper.actions
+	rm -f $(DESTDIR)$(datadir)/snapper/dnf5-action.conf
+
+clean-local:
+	rm -f snapper-dnf5-action
 
 endif
