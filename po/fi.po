@@ -6,15 +6,16 @@ msgstr ""
 "Project-Id-Version: @PACKAGE@\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 09:00+0100\n"
-"PO-Revision-Date: 2026-11-21 02:13+0000\n"
-"Last-Translator: Ville Aakko <ville.aakko@gmail.com>\n"
-"Language-Team: Finnish <https://l10n.opensuse.org/projects/snapper/master/fi/>\n"
+"PO-Revision-Date: 2026-12-28 23:14+0000\n"
+"Last-Translator: Pasi Rikama <bhasic@gmail.com>\n"
+"Language-Team: Finnish <https://l10n.opensuse.org/projects/snapper/master/"
+"fi/>\n"
 "Language: fi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.2\n"
+"X-Generator: Weblate 2026.12.2\n"
 
 msgid "\tsnapper cleanup <cleanup-algorithm>"
 msgstr "\tsnapper puhdistus <puhdistus-algoritmi>"
@@ -322,9 +323,8 @@ msgstr "--iso"
 msgid "--jsonout"
 msgstr "--jsonout"
 
-#, fuzzy
 msgid "--logger-type <type>"
-msgstr "--type, -t <tyyppi>"
+msgstr "--logger-type <tyyppi>"
 
 msgid "--machine-readable <format>"
 msgstr "--machine-readable <muoto>"
@@ -359,9 +359,8 @@ msgstr "--read-only"
 msgid "--read-write"
 msgstr "--read-write"
 
-#, fuzzy
 msgid "--recursive"
-msgstr "--read-write"
+msgstr "--recursive"
 
 msgid "--root, -r <path>"
 msgstr "--root, -r <sijainti>"
@@ -396,9 +395,10 @@ msgstr "--verbose, -v"
 msgid "--version"
 msgstr "--version"
 
-#, fuzzy
 msgid "A backup-config must be specified to run this command."
-msgstr "Käytä backup-configia vain määritetyn kohdetavan kanssa."
+msgstr ""
+"Tämän komennon suorittamiseksi on määritettävä varmuuskopiointiasetukset "
+"(backup-config)."
 
 # error box title
 msgid "ACL error."
@@ -414,7 +414,7 @@ msgid "Allow to abbreviate table columns."
 msgstr "Lyhentää taulukon sarakkeita."
 
 msgid "Also undo changes of files below the given directories."
-msgstr ""
+msgstr "Kumoa myös annettujen hakemistojen alla olevien tiedostojen muutokset."
 
 #, c-format
 msgid "Ambit is %s."
@@ -447,15 +447,13 @@ msgstr "Palautusta (rollback) ei voi tehdä, koska oletusalitaltio on tuntematon
 
 #, c-format
 msgid "Cannot find the node of UUID %s"
-msgstr ""
+msgstr "UUID %s:n solmua ei löydy"
 
-#, fuzzy
 msgid "Cannot find the snapshot to delete."
-msgstr "Tilannekuvan luominen epäonnistui."
+msgstr "Poistettavaa tilannekuvaa ei löydy."
 
-#, fuzzy
 msgid "Cannot transfer a read-write snapshot."
-msgstr "Luo luettava ja kirjoitettava tilannekuva."
+msgstr "Luku- ja kirjoitusoikeudellista tilannekuvaa ei voi siirtää."
 
 msgid "Character separator for CSV output format."
 msgstr "CSV-tulosmuodon merkkierotin."
@@ -463,9 +461,8 @@ msgstr "CSV-tulosmuodon merkkierotin."
 msgid "Cleanup"
 msgstr "Puhdistus"
 
-#, fuzzy
 msgid "Cleanup Algorithm"
-msgstr "Tilannekuvan puhdistusalgoritmi."
+msgstr "Puhdistusalgoritmi"
 
 msgid "Cleanup algorithm for snapshot."
 msgstr "Tilannekuvan puhdistusalgoritmi."
@@ -476,9 +473,8 @@ msgstr "Tilannekuvan puhdistusalgoritmi."
 msgid "Cleanup all configs affecting path."
 msgstr "Siivoa kaikki sijaintiin vaikuttavat määritykset."
 
-#, fuzzy
 msgid "Cleanup:"
-msgstr "Puhdistus"
+msgstr "Puhdistus:"
 
 #, c-format
 msgid "Client-side plugin '%s' failed."
@@ -487,9 +483,8 @@ msgstr "Asiakaspuolen liitännäinen ”%s” epäonnistui."
 msgid "Columns to show separated by comma."
 msgstr "Näytettävät sarakkeet pilkuin erotettuna."
 
-#, fuzzy
 msgid "Command 'cleanup' needs one argument."
-msgstr "\"cleanup\"-komento vaatii yhden parametrin."
+msgstr "\"cleanup\"-komento vaatii yhden argumentin."
 
 msgid "Command 'cleanup' needs one arguments."
 msgstr "\"cleanup\"-komento vaatii yhden parametrin."
@@ -521,9 +516,8 @@ msgstr "”list”-komento ei hyväksy parametreja."
 msgid "Command 'list-configs' does not take arguments."
 msgstr "”list-configs”-komento ei hyväksy parametreja."
 
-#, fuzzy
 msgid "Command 'lock-config' does not take arguments."
-msgstr "”list-configs”-komento ei hyväksy parametreja."
+msgstr "”lock-config”-komento ei hyväksy argumentteja."
 
 msgid "Command 'modify' needs at least one argument."
 msgstr "”modify”-komento vaatii vähintään yhden parametrin."
@@ -550,9 +544,9 @@ msgstr "”setup-quota”-komento ei hyväksy parametreja."
 msgid "Command 'status' needs one argument."
 msgstr "”status”-komento vaatii yhden parametrin."
 
-#, fuzzy
 msgid "Command 'transfer-and-delete' does not support operating on a single snapshot."
-msgstr "Komento ”transfer-and-delete” ei ota parametreja."
+msgstr ""
+"”transfer-and-delete”-komento ei tue yksittäisen tilannekuvan käsittelyä."
 
 msgid "Command 'transfer-and-delete' does not take arguments."
 msgstr "Komento ”transfer-and-delete” ei ota parametreja."
@@ -563,9 +557,8 @@ msgstr "”umount”-komento vaatii vähintään yhden parametrin."
 msgid "Command 'undochange' needs at least one argument."
 msgstr "”undochange”-komento vaatii vähintään yhden parametrin."
 
-#, fuzzy
 msgid "Command 'visualize' needs one argument."
-msgstr "”status”-komento vaatii yhden parametrin."
+msgstr "”visualize”-komento vaatii yhden argumentin."
 
 msgid "Command 'xadiff' needs at least one argument."
 msgstr "”xadiff”-komento vaatii vähintään yhden parametrin."
@@ -713,9 +706,8 @@ msgstr "diff-komennolle välitettävät lisävalinnat."
 msgid "Failed to initialize filesystem handler."
 msgstr "Tiedostojärjestelmäkäsittelyn alustus epäonnistui."
 
-#, fuzzy
 msgid "Failed to load info.xml."
-msgstr "Maa-asetuksen asettaminen epäonnistui."
+msgstr "info.xml:n lataaminen epäonnistui."
 
 #, c-format
 msgid "Failed to parse '%s'."
@@ -725,10 +717,12 @@ msgid "Failed to parse number."
 msgstr "Lukua ei voitu jäsentää."
 
 msgid "Failed to parse the date attribute from `info.xml`"
-msgstr ""
+msgstr "Päiväysattribuutin jäsentäminen \"info.xml\":stä epäonnistui"
 
 msgid "Failed to parse the date in json output of 'snapper list'"
 msgstr ""
+"Päivämäärän jäsentäminen epäonnistui komennon ’snapper list’ json-"
+"tulostuksessa"
 
 #, c-format
 msgid "Failed to query free space for path '%s'."
