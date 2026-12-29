@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Wed Dec 23 04:00:00 UTC 2026 - medric-z <180440015+medric-z@users.noreply.github.com>
+
+- restore ACLs and extended attributes (incl. file capabilities) in
+  undochange if only the content of a file has changed
+
+-------------------------------------------------------------------
 Thu Dec 17 07:47:00 UTC 2026 - Rithull Raj Kallat <rithullkallat@opensuse.org>
 
 - report clearer error when preparing quota fails

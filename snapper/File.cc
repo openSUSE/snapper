@@ -638,7 +638,7 @@ namespace snapper
 
         for (vector<File>::const_iterator it = entries.begin(); it != entries.end(); ++it)
         {
-            if (it->getUndo() && (it->getPreToPostStatus() & (DELETED | XATTRS | TYPE)))
+            if (it->getUndo())
             {
                 xs += it->getXAUndoStatistic();
             }
@@ -675,15 +675,18 @@ namespace snapper
         /*
          * xattributes have to be transferred as well
          * if we'are about to create new type during
-         * undo!
+         * undo! If the content changed modifyAllTypes()
+         * has recreated the file, unless it failed.
          */
-        if (getPreToPostStatus() & (XATTRS | TYPE | DELETED))
+        const unsigned int recreated = TYPE | DELETED | (error ? 0 : CONTENT);
+
+        if (getPreToPostStatus() & (XATTRS | recreated))
         {
             if (!modifyXattributes())
                 error = true;
         }
 
-        if (getPreToPostStatus() & (ACL | TYPE | DELETED))
+        if (getPreToPostStatus() & (ACL | recreated))
 	{
 	    if (!modifyAcls())
 		error = true;
