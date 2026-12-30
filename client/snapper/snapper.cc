@@ -215,6 +215,17 @@ main(int argc, char** argv)
 	    SN_THROW(OptionsException(sformat(_("Unknown command '%s'."), command)));
 	}
 
+	for (const string& arg : get_opts.get_args())
+	{
+	    if (arg == "--help" || arg == "-h")
+	    {
+		(*cmd->help_func)();
+		exit(EXIT_SUCCESS);
+	    }
+	    if (arg == "--")
+		break;
+	}
+
 	try
 	{
 	    y2mil("constructing ProxySnapper object");

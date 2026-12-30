@@ -1,4 +1,9 @@
 -------------------------------------------------------------------
+Mon Dec 21 14:33:00 UTC 2026 - Rithull Raj Kallat <rithullkallat@opensuse.org>
+
+- support --help and -h after subcommands (gh#openSUSE/snapper#1084)
+
+-------------------------------------------------------------------
 Thu Dec 17 07:47:00 UTC 2026 - Rithull Raj Kallat <rithullkallat@opensuse.org>
 
 - report clearer error when preparing quota fails
