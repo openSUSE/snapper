@@ -119,6 +119,7 @@ namespace snapper
 	}
 
 	getChildValue(node, "pre_num", meta.pre_num);
+	getChildValue(node, "locked", meta.locked);
 	getChildValue(node, "cleanup", meta.cleanup);
 
 	for (const xmlNode* tmp_node : getChildNodes(node, "userdata"))
@@ -144,7 +145,7 @@ namespace snapper
 	  << ", checksum: " << cmd_metaparse.get_checksum()
 	  << ", state: " << toString(meta.state) << ", date: " << meta.date
 	  << ", type: " << toString(meta.type) << ", pre_num: " << meta.pre_num
-	  << ", cleanup: " << meta.cleanup
+	  << ", locked: " << meta.locked << ", cleanup: " << meta.cleanup
 	  << ", userdata: " << show_userdata(meta.userdata) << '\n';
 
 	return s;

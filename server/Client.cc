@@ -24,6 +24,7 @@
 #include "config.h"
 
 #include <cassert>
+#include <algorithm>
 
 #include <snapper/LoggerImpl.h>
 #include <snapper/SnapperTmpl.h>
@@ -263,12 +264,29 @@ Client::introspect(DBus::Connection& conn, DBus::Message& msg)
 	"      <arg name='type' type='(uquxussa{ss})' direction='out'/>\n"
 	"    </method>\n"
 
+	"    <method name='ListLockedSnapshots'>\n"
+	"      <arg name='config-name' type='s' direction='in'/>\n"
+	"      <arg name='numbers' type='au' direction='out'/>\n"
+	"    </method>\n"
+
+	"    <method name='IsSnapshotLocked'>\n"
+	"      <arg name='config-name' type='s' direction='in'/>\n"
+	"      <arg name='number' type='u' direction='in'/>\n"
+	"      <arg name='locked' type='b' direction='out'/>\n"
+	"    </method>\n"
+
 	"    <method name='SetSnapshot'>\n"
 	"      <arg name='config-name' type='s' direction='in'/>\n"
 	"      <arg name='number' type='u' direction='in'/>\n"
 	"      <arg name='description' type='s' direction='in'/>\n"
 	"      <arg name='cleanup' type='s' direction='in'/>\n"
 	"      <arg name='userdata' type='a{ss}' direction='in'/>\n"
+	"    </method>\n"
+
+	"    <method name='SetSnapshotLocked'>\n"
+	"      <arg name='config-name' type='s' direction='in'/>\n"
+	"      <arg name='number' type='u' direction='in'/>\n"
+	"      <arg name='locked' type='b' direction='in'/>\n"
 	"    </method>\n"
 
 	"    <method name='CreateSingleSnapshot'>\n"
@@ -880,6 +898,56 @@ Client::get_snapshot(DBus::Connection& conn, DBus::Message& msg)
 
 
 void
+Client::list_locked_snapshots(DBus::Connection& conn, DBus::Message& msg)
+{
+    string config_name;
+
+    DBus::Unmarshaller unmarshaller(msg);
+    unmarshaller >> config_name;
+
+    boost::unique_lock<boost::shared_mutex> lock(big_mutex);
+    MetaSnappers::iterator it = meta_snappers.find(config_name);
+    check_permission(conn, msg, *it);
+
+    Snapshots& snapshots = it->getSnapper()->getSnapshots();
+    vector<dbus_uint32_t> numbers;
+    for (const Snapshot& snapshot : snapshots)
+	if (snapshot.isLocked())
+	    numbers.push_back(snapshot.getNum());
+
+    DBus::MessageMethodReturn reply(msg);
+    DBus::Marshaller marshaller(reply);
+    marshaller << numbers;
+    conn.send(reply);
+}
+
+
+void
+Client::is_snapshot_locked(DBus::Connection& conn, DBus::Message& msg)
+{
+    string config_name;
+    dbus_uint32_t num;
+
+    DBus::Unmarshaller unmarshaller(msg);
+    unmarshaller >> config_name >> num;
+
+    boost::unique_lock<boost::shared_mutex> lock(big_mutex);
+    MetaSnappers::iterator it = meta_snappers.find(config_name);
+    check_permission(conn, msg, *it);
+
+    Snapshots& snapshots = it->getSnapper()->getSnapshots();
+    Snapshots::iterator snapshot = snapshots.find(num);
+    if (snapshot == snapshots.end())
+	SN_THROW(IllegalSnapshotException());
+
+    DBus::MessageMethodReturn reply(msg);
+    DBus::Marshaller marshaller(reply);
+    marshaller << snapshot->isLocked();
+    conn.send(reply);
+}
+
+
+void
 Client::set_snapshot(DBus::Connection& conn, DBus::Message& msg)
 {
     string config_name;
@@ -911,6 +979,37 @@ Client::set_snapshot(DBus::Connection& conn, DBus::Message& msg)
     conn.send(reply);
 
     signal_snapshot_modified(conn, config_name, snap->getNum());
+}
+
+
+void
+Client::set_snapshot_locked(DBus::Connection& conn, DBus::Message& msg)
+{
+    string config_name;
+    dbus_uint32_t num;
+    bool locked;
+
+    DBus::Unmarshaller unmarshaller(msg);
+    unmarshaller >> config_name >> num >> locked;
+
+    y2deb("SetSnapshotLocked config_name:" << config_name << " num:" << num << " locked:" << locked);
+
+    boost::unique_lock<boost::shared_mutex> lock(big_mutex);
+    MetaSnappers::iterator it = meta_snappers.find(config_name);
+    check_permission(conn, msg, *it);
+
+    Snapper* snapper = it->getSnapper();
+    Snapshots& snapshots = snapper->getSnapshots();
+    Snapshots::iterator snap = snapshots.find(num);
+    if (snap == snapshots.end())
+	SN_THROW(IllegalSnapshotException());
+
+    snapper->setSnapshotLocked(snap, locked);
+
+    DBus::MessageMethodReturn reply(msg);
+    conn.send(reply);
+
+    signal_snapshot_modified(conn, config_name, num);
 }
 
 
@@ -1124,20 +1223,35 @@ Client::delete_snapshots(DBus::Connection& conn, DBus::Message& msg)
     Snapper* snapper = it1->getSnapper();
     Snapshots& snapshots = snapper->getSnapshots();
 
-    for (vector<unsigned int>::const_iterator it2 = nums.begin(); it2 != nums.end(); ++it2)
-    {
-	check_snapshot_in_use(*it1, *it2);
+	// Validate the complete, de-duplicated request before deleting any snapshot.
+	vector<dbus_uint32_t> unique_nums;
+	vector<Snapshots::iterator> targets;
+	for (dbus_uint32_t num : nums)
+	{
+	    if (std::find(unique_nums.begin(), unique_nums.end(), num) != unique_nums.end())
+		continue;
 
-	Snapshots::iterator snap = snapshots.find(*it2);
+	    Snapshots::iterator snap = snapshots.find(num);
+	    if (snap == snapshots.end())
+		SN_THROW(IllegalSnapshotException());
+	    if (snap->isLocked())
+		SN_THROW(LockedSnapshotException());
+	    if (snap->isCurrent() || snap->isDefault() || snap->isActive())
+		SN_THROW(IllegalSnapshotException());
+	    check_snapshot_in_use(*it1, num);
 
-	snapper->deleteSnapshot(snap, report);
-    }
+	    unique_nums.push_back(num);
+	    targets.push_back(snap);
+	}
+
+	for (Snapshots::iterator snap : targets)
+	    snapper->deleteSnapshot(snap, report);
 
     DBus::MessageMethodReturn reply(msg);
 
     conn.send(reply);
 
-    signal_snapshots_deleted(conn, config_name, nums);
+	signal_snapshots_deleted(conn, config_name, unique_nums);
 }
 
 
@@ -1867,7 +1981,10 @@ Client::dispatch(DBus::Connection& conn, DBus::Message& msg)
 	{ "ListSnapshots", &Client::list_snapshots },
 	{ "ListSnapshotsAtTime", &Client::list_snapshots_at_time },
 	{ "GetSnapshot", &Client::get_snapshot },
+	{ "ListLockedSnapshots", &Client::list_locked_snapshots },
+	{ "IsSnapshotLocked", &Client::is_snapshot_locked },
 	{ "SetSnapshot", &Client::set_snapshot },
+	{ "SetSnapshotLocked", &Client::set_snapshot_locked },
 	{ "CreateSingleSnapshot", &Client::create_single_snapshot },
 	{ "CreateSingleSnapshotV2", &Client::create_single_snapshot_v2 },
 	{ "CreateSingleSnapshotOfDefault", &Client::create_single_snapshot_of_default },
@@ -1986,6 +2103,12 @@ Client::dispatch(DBus::Connection& conn, DBus::Message& msg)
     {
 	SN_CAUGHT(e);
 	DBus::MessageError reply(msg, "error.illegal_snapshot", DBUS_ERROR_FAILED);
+	conn.send(reply);
+    }
+    catch (const LockedSnapshotException& e)
+    {
+	SN_CAUGHT(e);
+	DBus::MessageError reply(msg, "error.snapshot_locked", DBUS_ERROR_FAILED);
 	conn.send(reply);
     }
     catch (const CreateSnapshotFailedException& e)

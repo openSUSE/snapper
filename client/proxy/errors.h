@@ -48,4 +48,13 @@ convert_exception(const DBus::ErrorException& e) __attribute__ ((__noreturn__));
 string
 error_description(const DBus::ErrorException& e);
 
+bool
+is_unknown_method_error(const DBus::ErrorException& e);
+
+void
+require_snapshot_locking_supported(bool supported);
+
+void
+require_snapshot_lock_state_for_deletion(bool supported);
+
 }

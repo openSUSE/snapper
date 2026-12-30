@@ -296,6 +296,7 @@ namespace snapper
 		getChildValue(node, "description", snapshot.description);
 
 		getChildValue(node, "cleanup", snapshot.cleanup);
+		getChildValue(node, "locked", snapshot.locked);
 
 		const vector<const xmlNode*> l = getChildNodes(node, "userdata");
 		for (vector<const xmlNode*>::const_iterator it2 = l.begin(); it2 != l.end(); ++it2)
@@ -560,6 +561,9 @@ namespace snapper
 
 	if (!cleanup.empty())
 	    setChildValue(node, "cleanup", cleanup);
+
+	if (locked)
+	    setChildValue(node, "locked", locked);
 
 	for (map<string, string>::const_iterator it = userdata.begin(); it != userdata.end(); ++it)
 	{
@@ -848,6 +852,8 @@ namespace snapper
 	if (snapshot == entries.end() || snapshot->isCurrent() || snapshot->isDefault() ||
 	    snapshot->isActive())
 	    SN_THROW(IllegalSnapshotException());
+	if (snapshot->isLocked())
+	    SN_THROW(LockedSnapshotException());
 
 	Plugins::delete_snapshot(Plugins::Stage::PRE_ACTION, snapper->subvolumeDir(), snapper->getFilesystem(),
 				 *snapshot, report);
@@ -877,6 +883,29 @@ namespace snapper
 				 *snapshot, report);
 
 	entries.erase(snapshot);
+    }
+
+
+    void
+    Snapshots::setSnapshotLocked(iterator snapshot, bool locked)
+    {
+	if (snapshot == entries.end() || snapshot->isCurrent())
+	    SN_THROW(IllegalSnapshotException());
+
+	if (snapshot->locked == locked)
+	    return;
+
+	bool old_locked = snapshot->locked;
+	snapshot->locked = locked;
+	try
+	{
+	    snapshot->writeInfo();
+	}
+	catch (...)
+	{
+	    snapshot->locked = old_locked;
+	    throw;
+	}
     }
 
 

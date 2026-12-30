@@ -101,7 +101,7 @@ namespace snapper
 		    case BackupConfig::RetentionPolicy::DEFAULT:
 		    {
 			the_big_things.remove(backup_config, global_options.quiet(),
-			                      global_options.quiet());
+		                      global_options.quiet(), true);
 		    }
 		    break;
 		}

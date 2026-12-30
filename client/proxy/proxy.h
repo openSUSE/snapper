@@ -107,6 +107,7 @@ public:
     const string& getDescription() const { return impl->getDescription(); }
     const string& getCleanup() const { return impl->getCleanup(); }
     const map<string, string>& getUserdata() const { return impl->getUserdata(); }
+    bool isLocked() const { return impl->isLocked(); }
 
     SMD getSmd() const;
 
@@ -139,6 +140,7 @@ public:
 	virtual const string& getDescription() const = 0;
 	virtual const string& getCleanup() const = 0;
 	virtual const map<string, string>& getUserdata() const = 0;
+	virtual bool isLocked() const = 0;
 
 	virtual bool isCurrent() const = 0;
 
@@ -233,6 +235,7 @@ public:
 							      const SCD& scd, Plugins::Report& report) = 0;
 
     virtual void modifySnapshot(ProxySnapshots::iterator snapshot, const SMD& smd, Plugins::Report& report) = 0;
+    virtual void setSnapshotLocked(ProxySnapshots::iterator snapshot, bool locked) = 0;
 
     virtual void deleteSnapshots(vector<ProxySnapshots::iterator> snapshots, bool verbose, Plugins::Report& report) = 0;
 

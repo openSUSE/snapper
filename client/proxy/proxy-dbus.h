@@ -50,7 +50,7 @@ public:
 
     ProxySnapshotDbus(ProxySnapshotsDbus* backref, SnapshotType type, unsigned int num,
 		      time_t date, uid_t uid, unsigned int pre_num, const string& description,
-		      const string& cleanup, const map<string, string>& userdata);
+		      const string& cleanup, const map<string, string>& userdata, bool locked);
 
     ProxySnapshotDbus(ProxySnapshotsDbus* backref, unsigned int num);
 
@@ -64,6 +64,8 @@ public:
     virtual const string& getDescription() const override { return description; }
     virtual const string& getCleanup() const override { return cleanup; }
     virtual const map<string, string>& getUserdata() const override { return userdata; }
+    virtual bool isLocked() const override { return locked; }
+    void setLocked(bool value) { locked = value; }
 
     virtual bool isCurrent() const override { return num == 0; }
 
@@ -87,6 +89,7 @@ private:
     string description;
     string cleanup;
     map<string, string> userdata;
+    bool locked;
 
 };
 
@@ -106,6 +109,9 @@ public:
 
     DBus::Connection& conn() const;
     const string& configName() const;
+
+    bool supportsSnapshotLocking() const;
+    void setSnapshotLockingSupported(bool supported);
 
 private:
 
@@ -137,6 +143,7 @@ public:
 							      const SCD& scd, Plugins::Report& report) override;
 
     virtual void modifySnapshot(ProxySnapshots::iterator snapshot, const SMD& smd, Plugins::Report& report) override;
+    virtual void setSnapshotLocked(ProxySnapshots::iterator snapshot, bool locked) override;
 
     virtual void deleteSnapshots(vector<ProxySnapshots::iterator> snapshots, bool verbose, Plugins::Report& report) override;
 
@@ -162,6 +169,8 @@ public:
     virtual void unlock_config() const override;
 
     DBus::Connection& conn() const;
+    bool supportsSnapshotLocking() const { return snapshot_locking_supported; }
+    void setSnapshotLockingSupported(bool supported) { snapshot_locking_supported = supported; }
 
 private:
 
@@ -170,6 +179,12 @@ private:
 public:
 
     string config_name;
+
+private:
+
+    bool snapshot_locking_supported = true;
+
+public:
 
     ProxySnapshotsDbus proxy_snapshots;
 

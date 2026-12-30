@@ -24,6 +24,7 @@
 
 #include <iostream>
 #include <regex>
+#include <algorithm>
 
 #include "snapper/SystemCmd.h"
 #include "snapper/SnapperDefines.h"
@@ -317,14 +318,34 @@ namespace snapper
     }
 
 
+    bool
+    TheBigThing::isLocked(const BackupConfig& backup_config)
+    {
+	if (target_state == TargetState::MISSING)
+	    SN_THROW(Exception(_("Snapshot not on target.")));
+
+	CmdMetaParse cmd_meta_parse(backup_config.get_target_shell(),
+				    target_snapshot_dir(backup_config, num),
+				    backup_config.target_cat_bin);
+	SnapshotMeta target_meta = cmd_meta_parse.get_meta();
+	if (target_meta.state != SnapshotMeta::State::VALID)
+	    SN_THROW(Exception(_("Cannot determine whether the backup snapshot is locked.")));
+
+	meta.locked = meta.locked || target_meta.locked;
+	return meta.locked;
+    }
+
+
     void
     TheBigThing::remove(const BackupConfig& backup_config, bool quiet)
     {
-	if (!quiet)
-	    cout << sformat(_("Deleting snapshot %d."), num) << '\n';
-
 	if (target_state == TargetState::MISSING)
 	    SN_THROW(Exception(_("Snapshot not on target.")));
+	if (isLocked(backup_config))
+	    SN_THROW(LockedSnapshotException());
+
+	if (!quiet)
+	    cout << sformat(_("Deleting snapshot %d."), num) << '\n';
 
 	const string num_string = to_string(num);
 
@@ -544,6 +565,7 @@ namespace snapper
 		    CmdMetaParse cmd_meta_parse(shell_source, source_snapshot_dir(source_path, num),
 						backup_config.source_cat_bin);
 		    the_big_thing.source_meta_checksum = cmd_meta_parse.get_checksum();
+		    the_big_thing.meta.locked = cmd_meta_parse.get_meta().locked;
 
 		    the_big_things.push_back(the_big_thing);
 		}
@@ -582,6 +604,7 @@ namespace snapper
 		    CmdMetaParse cmd_meta_parse(shell_source, source_snapshot_dir(source_path, entry.number),
 						backup_config.source_cat_bin);
 		    the_big_thing.source_meta_checksum = cmd_meta_parse.get_checksum();
+		    the_big_thing.meta.locked = cmd_meta_parse.get_meta().locked;
 
 		    the_big_things.push_back(the_big_thing);
 		}
@@ -689,7 +712,9 @@ namespace snapper
 		    CmdMetaParse cmd_meta_parse(shell_target, target_snapshot_dir(backup_config, num),
 						backup_config.target_cat_bin);
 		    it->target_meta_checksum = cmd_meta_parse.get_checksum();
-		    it->meta = cmd_meta_parse.get_meta();
+		    SnapshotMeta target_meta = cmd_meta_parse.get_meta();
+		    target_meta.locked = target_meta.locked || it->meta.locked;
+		    it->meta = target_meta;
 		}
 		catch (const Exception& e)
 		{
@@ -753,21 +778,38 @@ namespace snapper
 
 
     void
-    TheBigThings::remove(const BackupConfig& backup_config, bool quiet, bool verbose)
+    TheBigThings::remove(const BackupConfig& backup_config, bool quiet, bool verbose, bool skip_locked)
     {
+	vector<TheBigThing*> targets;
 	for (TheBigThing& the_big_thing : the_big_things)
 	{
 	    if (the_big_thing.target_state == TheBigThing::TargetState::INVALID)
 	    {
-		the_big_thing.remove(backup_config, quiet);
+		targets.push_back(&the_big_thing);
 	    }
 
 	    if (the_big_thing.source_state == TheBigThing::SourceState::MISSING &&
 		the_big_thing.target_state != TheBigThing::TargetState::MISSING)
 	    {
-		the_big_thing.remove(backup_config, quiet);
+		if (find(targets.begin(), targets.end(), &the_big_thing) == targets.end())
+		    targets.push_back(&the_big_thing);
 	    }
 	}
+
+	vector<TheBigThing*> deletable;
+	for (TheBigThing* target : targets)
+	{
+	    if (target->isLocked(backup_config))
+	    {
+		if (skip_locked)
+		    continue;
+		SN_THROW(LockedSnapshotException());
+	    }
+	    deletable.push_back(target);
+	}
+
+	for (TheBigThing* target : deletable)
+	    target->remove(backup_config, quiet);
     }
 
 

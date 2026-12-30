@@ -82,6 +82,7 @@ namespace snapper
 	{
 	    return it->meta.userdata;
 	};
+	virtual bool isLocked() const override { return it->meta.locked; }
 
 	virtual bool isCurrent() const override { return false; };
 

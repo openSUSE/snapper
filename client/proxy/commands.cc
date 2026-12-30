@@ -153,6 +153,38 @@ command_get_xsnapshot(DBus::Connection& conn, const string& config_name, unsigne
 }
 
 
+vector<unsigned int>
+command_list_locked_snapshots(DBus::Connection& conn, const string& config_name)
+{
+    DBus::MessageMethodCall call(SERVICE, OBJECT, INTERFACE, "ListLockedSnapshots");
+
+    DBus::Marshaller marshaller(call);
+    marshaller << config_name;
+
+    DBus::Message reply = conn.send_with_reply_and_block(call);
+    vector<dbus_uint32_t> numbers;
+    DBus::Unmarshaller unmarshaller(reply);
+    unmarshaller >> numbers;
+    return vector<unsigned int>(numbers.begin(), numbers.end());
+}
+
+
+bool
+command_is_snapshot_locked(DBus::Connection& conn, const string& config_name, unsigned int num)
+{
+    DBus::MessageMethodCall call(SERVICE, OBJECT, INTERFACE, "IsSnapshotLocked");
+
+    DBus::Marshaller marshaller(call);
+    marshaller << config_name << num;
+
+    DBus::Message reply = conn.send_with_reply_and_block(call);
+    bool locked;
+    DBus::Unmarshaller unmarshaller(reply);
+    unmarshaller >> locked;
+    return locked;
+}
+
+
 void
 command_set_snapshot(DBus::Connection& conn, const string& config_name, unsigned int num,
 		     const SMD& smd)
@@ -161,6 +193,19 @@ command_set_snapshot(DBus::Connection& conn, const string& config_name, unsigned
 
     DBus::Marshaller marshaller(call);
     marshaller << config_name << num << smd.description << smd.cleanup << smd.userdata;
+
+    conn.send_with_reply_and_block(call);
+}
+
+
+void
+command_set_snapshot_locked(DBus::Connection& conn, const string& config_name, unsigned int num,
+			    bool locked)
+{
+    DBus::MessageMethodCall call(SERVICE, OBJECT, INTERFACE, "SetSnapshotLocked");
+
+    DBus::Marshaller marshaller(call);
+    marshaller << config_name << num << locked;
 
     conn.send_with_reply_and_block(call);
 }

@@ -50,9 +50,19 @@ command_list_xsnapshots(DBus::Connection& conn, const string& config_name);
 XSnapshot
 command_get_xsnapshot(DBus::Connection& conn, const string& config_name, unsigned int num);
 
+vector<unsigned int>
+command_list_locked_snapshots(DBus::Connection& conn, const string& config_name);
+
+bool
+command_is_snapshot_locked(DBus::Connection& conn, const string& config_name, unsigned int num);
+
 void
 command_set_snapshot(DBus::Connection& conn, const string& config_name, unsigned int num,
 		     const SMD& smd);
+
+void
+command_set_snapshot_locked(DBus::Connection& conn, const string& config_name, unsigned int num,
+			    bool locked);
 
 unsigned int
 command_create_single_snapshot(DBus::Connection& conn, const string& config_name,

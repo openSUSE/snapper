@@ -20,10 +20,12 @@
  */
 
 
+#include <algorithm>
 #include <cstring>
 
 #include "proxy-dbus.h"
 #include "commands.h"
+#include "errors.h"
 #include "../utils/text.h"
 
 
@@ -45,15 +47,31 @@ ProxySnapshotDbus::ProxySnapshotDbus(ProxySnapshotsDbus* backref, unsigned int n
     description = x.description;
     cleanup = x.cleanup;
     userdata = x.userdata;
+    if (backref->supportsSnapshotLocking())
+    {
+	try
+	{
+	    locked = command_is_snapshot_locked(conn(), configName(), num);
+	}
+	catch (const DBus::ErrorException& e)
+	{
+	    if (!is_unknown_method_error(e))
+		SN_RETHROW(e);
+	    backref->setSnapshotLockingSupported(false);
+	    locked = false;
+	}
+    }
+    else
+	locked = false;
 }
 
 
 ProxySnapshotDbus::ProxySnapshotDbus(ProxySnapshotsDbus* backref, SnapshotType type, unsigned int num,
 				     time_t date, uid_t uid, unsigned int pre_num,
 				     const string& description, const string& cleanup,
-				     const map<string, string>& userdata)
+				     const map<string, string>& userdata, bool locked)
     : backref(backref), type(type), num(num), date(date), uid(uid), pre_num(pre_num),
-      description(description), cleanup(cleanup), userdata(userdata)
+      description(description), cleanup(cleanup), userdata(userdata), locked(locked)
 {
 }
 
@@ -132,10 +150,24 @@ ProxySnapshotsDbus::ProxySnapshotsDbus(ProxySnapperDbus* backref)
     : backref(backref)
 {
     XSnapshots tmp = command_list_xsnapshots(conn(), configName());
+
+    vector<unsigned int> locked_numbers;
+    try
+    {
+	locked_numbers = command_list_locked_snapshots(conn(), configName());
+    }
+    catch (const DBus::ErrorException& e)
+    {
+	if (!is_unknown_method_error(e))
+	    SN_RETHROW(e);
+	backref->setSnapshotLockingSupported(false);
+    }
     for (XSnapshots::const_iterator it = tmp.begin(); it != tmp.end(); ++it)
 	proxy_snapshots.push_back(new ProxySnapshotDbus(this, it->getType(), it->getNum(), it->getDate(),
 							it->getUid(), it->getPreNum(), it->getDescription(),
-							it->getCleanup(), it->getUserdata()));
+							it->getCleanup(), it->getUserdata(),
+							std::find(locked_numbers.begin(), locked_numbers.end(), it->getNum()) !=
+							    locked_numbers.end()));
 }
 
 
@@ -186,6 +218,20 @@ const string&
 ProxySnapshotsDbus::configName() const
 {
     return backref->config_name;
+}
+
+
+bool
+ProxySnapshotsDbus::supportsSnapshotLocking() const
+{
+    return backref->supportsSnapshotLocking();
+}
+
+
+void
+ProxySnapshotsDbus::setSnapshotLockingSupported(bool supported)
+{
+    backref->setSnapshotLockingSupported(supported);
 }
 
 
@@ -303,17 +349,46 @@ ProxySnapperDbus::modifySnapshot(ProxySnapshots::iterator snapshot, const SMD& s
 
 
 void
+ProxySnapperDbus::setSnapshotLocked(ProxySnapshots::iterator snapshot, bool locked)
+{
+	require_snapshot_locking_supported(supportsSnapshotLocking());
+
+	try
+	{
+	    command_set_snapshot_locked(conn(), config_name, snapshot->getNum(), locked);
+	}
+	catch (const DBus::ErrorException& e)
+	{
+	    if (!is_unknown_method_error(e))
+		SN_RETHROW(e);
+	    setSnapshotLockingSupported(false);
+	    require_snapshot_locking_supported(false);
+	}
+
+    dynamic_cast<ProxySnapshotDbus&>(snapshot->get_impl()).setLocked(locked);
+}
+
+
+void
 ProxySnapperDbus::deleteSnapshots(vector<ProxySnapshots::iterator> snapshots, bool verbose, Plugins::Report& report)
 {
+	if (!snapshots.empty())
+	    require_snapshot_lock_state_for_deletion(supportsSnapshotLocking());
+
     vector<unsigned int> nums;
     for (const ProxySnapshots::iterator& proxy_snapshot : snapshots)
-	nums.push_back(proxy_snapshot->getNum());
+	if (std::find(nums.begin(), nums.end(), proxy_snapshot->getNum()) == nums.end())
+	    nums.push_back(proxy_snapshot->getNum());
 
     command_delete_snapshots(conn(), config_name, nums, verbose);
 
     ProxySnapshots& proxy_snapshots = getSnapshots();
-    for (ProxySnapshots::iterator& proxy_snapshot : snapshots)
-	proxy_snapshots.erase(proxy_snapshot);
+    for (unsigned int num : nums)
+    {
+	ProxySnapshots::iterator proxy_snapshot = proxy_snapshots.find(num);
+	if (proxy_snapshot != proxy_snapshots.end())
+	    proxy_snapshots.erase(proxy_snapshot);
+    }
 }
 
 
