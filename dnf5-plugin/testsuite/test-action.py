@@ -43,8 +43,7 @@ important_packages =
 
 class ConfigTests(unittest.TestCase):
     def setUp(self):
-        # Keep unit tests hermetic: never merge with a factory config
-        # installed on the machine running the tests.
+        # Keep unit tests hermetic: never merge with a factory config installed on the machine running the tests.
         patcher = mock.patch.object(
             action, "DEFAULT_CONFIG", "/nonexistent/factory.conf"
         )
@@ -242,8 +241,7 @@ class ChannelTests(unittest.TestCase):
         self.assertIn('"name":"snapper_dnf5_pre_number"', output.getvalue())
 
     def test_real_reply_format_for_get_set_and_log(self):
-        # libdnf5 replies carry op=reply, requested_op and domain; the
-        # log reply has domain "log" and no return value.
+        # libdnf5 replies carry op=reply, requested_op and domain; the log reply has domain "log" and no return value.
         replies = (
             '{"op":"reply","requested_op":"set","domain":"actions_vars",'
             '"status":"OK","return":{}}\n'
@@ -303,31 +301,39 @@ class SnapperClientTests(unittest.TestCase):
             args=[], returncode=0, stdout="warning\n42\n", stderr=""
         )
         with mock.patch.object(action.subprocess, "run", return_value=completed) as run:
-            number = client.create_pre("root", "number", "dnf5 install sl", True)
+            number = client.create_pre("root", "number", "dnf5 install sl")
         self.assertEqual(number, 42)
         args = run.call_args[0][0]
         self.assertEqual(args[0], "/usr/bin/snapper")
-        # Snapper must not inherit the JSON channel, output decoding is
-        # pinned, and there is deliberately no timeout.
+        # Snapper must not inherit the JSON channel, output decoding is pinned, and every call is bounded by the generous timeout so a wedged snapperd cannot hang the package manager forever.
         self.assertEqual(run.call_args[1]["stdin"], subprocess.DEVNULL)
         self.assertEqual(run.call_args[1]["encoding"], "utf-8")
         self.assertEqual(run.call_args[1]["errors"], "replace")
-        self.assertNotIn("timeout", run.call_args[1])
+        self.assertEqual(run.call_args[1]["timeout"], 150)
+        self.assertEqual(action.SNAPPER_TIMEOUT, 150)
         self.assertIn("-p", args)
-        # The pre is created already marked unpaired, in the same
-        # snapper create call; the mark is cleared once the post
-        # snapshot exists.
-        self.assertIn("important=yes,unpaired=yes", args)
+        # The pre is born unconfirmed and unimportant, marked unpaired in the same snapper create call; only a timely return lets confirm_pre upgrade it.
+        self.assertIn("important=no,unconfirmed=yes,unpaired=yes", args)
         self.assertIn("dnf5 install sl", args)
 
-    def test_create_pre_marks_unpaired_without_important(self):
+    def test_confirm_pre_uses_modify(self):
         client = action.SnapperClient("/usr/bin/snapper")
         completed = subprocess.CompletedProcess(
-            args=[], returncode=0, stdout="42\n", stderr=""
+            args=[], returncode=0, stdout="", stderr=""
         )
         with mock.patch.object(action.subprocess, "run", return_value=completed) as run:
-            client.create_pre("root", "number", "dnf5 install sl", False)
-        self.assertIn("important=no,unpaired=yes", run.call_args[0][0])
+            client.confirm_pre("root", 42, True)
+        # Snapper merges the userdata over the existing one and an empty value deletes the key: unconfirmed goes away, the important flag is applied and unpaired stays.
+        self.assertEqual(
+            run.call_args[0][0],
+            [
+                "/usr/bin/snapper", "-c", "root", "modify", "-u",
+                "unconfirmed=,important=yes", "42",
+            ],
+        )
+        with mock.patch.object(action.subprocess, "run", return_value=completed) as run:
+            client.confirm_pre("root", 42, False)
+        self.assertIn("unconfirmed=,important=no", run.call_args[0][0])
 
     def test_create_pre_without_number_fails(self):
         client = action.SnapperClient("/usr/bin/snapper")
@@ -336,7 +342,7 @@ class SnapperClientTests(unittest.TestCase):
         )
         with mock.patch.object(action.subprocess, "run", return_value=completed):
             with self.assertRaises(action.SnapperError):
-                client.create_pre("root", "", "test", False)
+                client.create_pre("root", "", "test")
 
     def test_create_command_failure_fails(self):
         client = action.SnapperClient("/usr/bin/snapper")
@@ -345,30 +351,69 @@ class SnapperClientTests(unittest.TestCase):
         )
         with mock.patch.object(action.subprocess, "run", return_value=completed):
             with self.assertRaisesRegex(action.SnapperError, "config not found"):
-                client.create_pre("root", "number", "test", False)
+                client.create_pre("root", "number", "test")
+
+    def test_timeout_becomes_snapper_error(self):
+        # Every snapper invocation is bounded by the same timeout and surfaces expiry as SnapperError: both creates and both confirmation modifies.
+        client = action.SnapperClient("/usr/bin/snapper")
+        expired = subprocess.TimeoutExpired(
+            cmd=["/usr/bin/snapper"], timeout=150
+        )
+        calls = (
+            lambda: client.create_pre("root", "number", "dnf5 install sl"),
+            lambda: client.confirm_pre("root", 42, False),
+            lambda: client.create_post("root", "number", "dnf5 install sl", 42),
+            lambda: client.confirm_pair("root", 43, 42, False),
+        )
+        for call in calls:
+            with mock.patch.object(
+                action.subprocess, "run", side_effect=expired
+            ) as run:
+                with self.assertRaisesRegex(
+                    action.SnapperError, "snapper timed out after 150s"
+                ):
+                    call()
+            self.assertEqual(run.call_args[1]["timeout"], 150)
 
     def test_create_post_uses_pre_number(self):
         client = action.SnapperClient("/usr/bin/snapper")
-        completed = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout="43\n", stderr=""
+        )
         with mock.patch.object(action.subprocess, "run", return_value=completed) as run:
-            client.create_post("root", "number", "dnf5 install sl", True, 42)
+            number = client.create_post("root", "number", "dnf5 install sl", 42)
+        self.assertEqual(number, 43)
         args = run.call_args[0][0]
+        self.assertIn("-p", args)
         self.assertIn("--pre-number", args)
         self.assertIn("42", args)
-        self.assertIn("important=yes", args)
-        # The post itself is not marked unpaired.
+        # The post is born unconfirmed and unimportant like the pre, but it is not marked unpaired.
+        self.assertIn("important=no,unconfirmed=yes", args)
         self.assertNotIn("unpaired", " ".join(args))
 
-    def test_clear_unpaired_uses_modify(self):
+    def test_create_post_without_number_fails(self):
         client = action.SnapperClient("/usr/bin/snapper")
-        completed = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout="snapper warning\n", stderr=""
+        )
+        with mock.patch.object(action.subprocess, "run", return_value=completed):
+            with self.assertRaises(action.SnapperError):
+                client.create_post("root", "", "test", 42)
+
+    def test_confirm_pair_uses_modify_post_first(self):
+        client = action.SnapperClient("/usr/bin/snapper")
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout="", stderr=""
+        )
         with mock.patch.object(action.subprocess, "run", return_value=completed) as run:
-            client.clear_unpaired("root", 42)
-        # Snapper merges the userdata over the existing one and an
-        # empty value deletes the key, leaving important untouched.
+            client.confirm_pair("root", 43, 42, True)
+        # One modify applies the same userdata to both snapshots, post first: snapper processes the numbers in order, so an interruption leaves unpaired=yes on the pre.
         self.assertEqual(
             run.call_args[0][0],
-            ["/usr/bin/snapper", "-c", "root", "modify", "-u", "unpaired=", "42"],
+            [
+                "/usr/bin/snapper", "-c", "root", "modify", "-u",
+                "unconfirmed=,unpaired=,important=yes", "43", "42",
+            ],
         )
 
 
@@ -499,33 +544,46 @@ class FakeChannel:
 
 
 class FakeClient:
-    def __init__(self, pre_number=42, error=None, clear_error=None):
+    def __init__(
+        self,
+        pre_number=42,
+        post_number=43,
+        error=None,
+        confirm_error=None,
+        pair_error=None,
+    ):
         self.pre_number = pre_number
+        self.post_number = post_number
         self.error = error
-        self.clear_error = clear_error
+        self.confirm_error = confirm_error
+        self.pair_error = pair_error
         self.calls = []
 
-    def create_pre(self, snapper_config, cleanup_algorithm, description, important):
-        self.calls.append(
-            ("pre", snapper_config, cleanup_algorithm, description, important)
-        )
+    def create_pre(self, snapper_config, cleanup_algorithm, description):
+        self.calls.append(("pre", snapper_config, cleanup_algorithm, description))
         if self.error:
             raise action.SnapperError(self.error)
         return self.pre_number
 
-    def create_post(
-        self, snapper_config, cleanup_algorithm, description, important, pre_number
-    ):
+    def confirm_pre(self, snapper_config, pre_number, important):
+        self.calls.append(("confirm_pre", snapper_config, pre_number, important))
+        if self.confirm_error:
+            raise action.SnapperError(self.confirm_error)
+
+    def create_post(self, snapper_config, cleanup_algorithm, description, pre_number):
         self.calls.append(
-            ("post", snapper_config, cleanup_algorithm, description, important, pre_number)
+            ("post", snapper_config, cleanup_algorithm, description, pre_number)
         )
         if self.error:
             raise action.SnapperError(self.error)
+        return self.post_number
 
-    def clear_unpaired(self, snapper_config, pre_number):
-        self.calls.append(("clear_unpaired", snapper_config, pre_number))
-        if self.clear_error:
-            raise action.SnapperError(self.clear_error)
+    def confirm_pair(self, snapper_config, post_number, pre_number, important):
+        self.calls.append(
+            ("confirm_pair", snapper_config, post_number, pre_number, important)
+        )
+        if self.pair_error:
+            raise action.SnapperError(self.pair_error)
 
 
 class HandlerTests(unittest.TestCase):
@@ -549,8 +607,13 @@ class HandlerTests(unittest.TestCase):
             ):
                 action.handle_pre(channel, client, 1234, config_path=path)
         self.assertEqual(channel.cleared, 1)
-        self.assertEqual(client.calls[0][0], "pre")
-        self.assertTrue(client.calls[0][4])
+        self.assertEqual(
+            client.calls,
+            [
+                ("pre", "root", "number", "dnf install kernel-core"),
+                ("confirm_pre", "root", 42, True),
+            ],
+        )
         self.assertEqual(channel.vars[action.VAR_PRE_NUMBER], "42")
         self.assertEqual(
             channel.vars[action.VAR_DESCRIPTION], "dnf install kernel-core"
@@ -569,12 +632,13 @@ class HandlerTests(unittest.TestCase):
                 action, "read_cmdline", return_value=["/usr/bin/dnf5", "install", "sl"]
             ):
                 action.handle_pre(channel, client, 1234, config_path=path)
-        # The pre was created already marked unpaired, so no marking
-        # call follows; the transaction is not stopped and the log
-        # names the snapshot left unpaired.
+        # The pre was confirmed but its state was not stored, so post will not pair it; the transaction is not stopped and the log names the snapshot left unpaired.
         self.assertEqual(
             client.calls,
-            [("pre", "root", "number", "dnf install sl", False)],
+            [
+                ("pre", "root", "number", "dnf install sl"),
+                ("confirm_pre", "root", 42, False),
+            ],
         )
         self.assertIsNone(channel.stop_message)
         self.assertNotIn(action.VAR_PRE_NUMBER, channel.vars)
@@ -593,7 +657,7 @@ class HandlerTests(unittest.TestCase):
             action.handle_pre(channel, client, 1234, config_path=path)
         self.assertIn("WARNING", [level for level, _ in channel.logs])
         self.assertEqual(client.calls[0][3], "dnf5 transaction")
-        self.assertFalse(client.calls[0][4])
+        self.assertFalse(client.calls[1][3])
         self.assertEqual(channel.vars[action.VAR_IMPORTANT], "no")
 
     def test_pre_skips_when_removing_action_package(self):
@@ -630,7 +694,7 @@ class HandlerTests(unittest.TestCase):
     def test_pre_failure_is_not_fatal_by_default(self):
         packages = [action.TransactionPackage("I", "sl", "IN")]
         channel = FakeChannel(packages=packages)
-        client = FakeClient(error="snapper failed")
+        client = FakeClient(error="snapper timed out after 150s: create -t pre")
         with tempfile.TemporaryDirectory() as tmp:
             path = write_config(tmp, VALID_CONFIG)
             action.handle_pre(channel, client, 1234, config_path=path)
@@ -641,13 +705,59 @@ class HandlerTests(unittest.TestCase):
     def test_pre_failure_stops_transaction_when_configured(self):
         packages = [action.TransactionPackage("I", "sl", "IN")]
         channel = FakeChannel(packages=packages)
-        client = FakeClient(error="snapper failed")
+        client = FakeClient(error="snapper timed out after 150s: create -t pre")
         with tempfile.TemporaryDirectory() as tmp:
             path = write_config(
                 tmp, VALID_CONFIG.replace("fail_on_error = false", "fail_on_error = true")
             )
             action.handle_pre(channel, client, 1234, config_path=path)
-        self.assertIn("snapper failed", channel.stop_message)
+        self.assertIn("snapper timed out after 150s", channel.stop_message)
+
+    def test_confirm_pre_timeout_warns_and_continues_by_default(self):
+        packages = [action.TransactionPackage("I", "sl", "IN")]
+        channel = FakeChannel(packages=packages)
+        client = FakeClient(
+            confirm_error="snapper timed out after 150s: modify"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_config(tmp, VALID_CONFIG)
+            with mock.patch.object(
+                action, "read_cmdline", return_value=["/usr/bin/dnf5", "install", "sl"]
+            ):
+                action.handle_pre(channel, client, 1234, config_path=path)
+        # The pre stays unconfirmed for now, but the transaction continues and the state is stored so the pair confirmation after the post can still confirm it.
+        self.assertIsNone(channel.stop_message)
+        self.assertEqual(channel.vars[action.VAR_PRE_NUMBER], "42")
+        self.assertTrue(
+            any(
+                level == "WARNING" and "cannot confirm pre snapshot 42" in message
+                for level, message in channel.logs
+            )
+        )
+
+    def test_confirm_pre_timeout_stops_transaction_when_configured(self):
+        packages = [action.TransactionPackage("I", "sl", "IN")]
+        channel = FakeChannel(packages=packages)
+        client = FakeClient(
+            confirm_error="snapper timed out after 150s: modify"
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_config(
+                tmp, VALID_CONFIG.replace("fail_on_error = false", "fail_on_error = true")
+            )
+            with mock.patch.object(
+                action, "read_cmdline", return_value=["/usr/bin/dnf5", "install", "sl"]
+            ):
+                action.handle_pre(channel, client, 1234, config_path=path)
+        # Confirmation is part of creating the pre: with fail_on_error the transaction stops and no pairing state is stored.
+        self.assertIn("cannot confirm pre snapshot 42", channel.stop_message)
+        self.assertEqual(channel.vars, {})
+        self.assertTrue(
+            any(
+                level == "ERROR" and "cannot confirm pre snapshot 42" in message
+                for level, message in channel.logs
+            )
+        )
 
     def test_pre_config_error_warns_and_skips(self):
         channel = FakeChannel()
@@ -679,13 +789,12 @@ class HandlerTests(unittest.TestCase):
         )
         client = FakeClient()
         action.handle_post(channel, client, 1234)
-        # Pairing the pre costs exactly one extra snapper call: the
-        # modify that clears its unpaired mark.
+        # Pairing costs exactly one extra snapper call beyond the post create: the modify that confirms both snapshots and closes the pair.
         self.assertEqual(
             client.calls,
             [
-                ("post", "root", "number", "dnf5 install sl", True, 42),
-                ("clear_unpaired", "root", 42),
+                ("post", "root", "number", "dnf5 install sl", 42),
+                ("confirm_pair", "root", 43, 42, True),
             ],
         )
         # Only our namespaced variables are cleared.
@@ -738,11 +847,10 @@ class HandlerTests(unittest.TestCase):
         client = FakeClient(error="snapper locked")
         action.handle_post(channel, client, 1234)
         self.assertIsNone(channel.stop_message)
-        # The unpaired mark from creation stays on the pre, so no
-        # marking or clearing call follows; the log names it.
+        # The unpaired mark from creation stays on the pre and no confirmation follows; the log names it.
         self.assertEqual(
             client.calls,
-            [("post", "root", "", "dnf5 install sl", False, 42)],
+            [("post", "root", "", "dnf5 install sl", 42)],
         )
         self.assertTrue(
             any(
@@ -752,7 +860,7 @@ class HandlerTests(unittest.TestCase):
         )
         self.assertEqual(channel.vars, {})
 
-    def test_post_clear_unpaired_failure_warns_and_never_stops(self):
+    def test_post_confirm_pair_timeout_warns_and_never_stops(self):
         channel = FakeChannel(
             variables={
                 action.VAR_PRE_NUMBER: "42",
@@ -762,17 +870,20 @@ class HandlerTests(unittest.TestCase):
                 action.VAR_IMPORTANT: "no",
             }
         )
-        client = FakeClient(clear_error="snapper locked")
+        client = FakeClient(
+            pair_error="snapper timed out after 150s: modify"
+        )
         action.handle_post(channel, client, 1234)
-        # The pair was created; only clearing the mark failed, which is
-        # logged with the pre number and never stops the transaction.
+        # The pair was created but not closed; the failure is logged with both numbers and never stops the transaction.
         self.assertIsNone(channel.stop_message)
         self.assertEqual(
-            [call[0] for call in client.calls], ["post", "clear_unpaired"]
+            [call[0] for call in client.calls], ["post", "confirm_pair"]
         )
         self.assertTrue(
             any(
-                level == "WARNING" and "42" in message and "unpaired" in message
+                level == "WARNING"
+                and "cannot confirm post snapshot 43" in message
+                and "pre snapshot 42" in message
                 for level, message in channel.logs
             )
         )

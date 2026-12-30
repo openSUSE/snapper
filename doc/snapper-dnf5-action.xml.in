@@ -34,28 +34,42 @@
     <literal>raise_error=0</literal>, so action process errors (startup
     failure, non-zero exit, signal or JSON communication error) are logged and
     do not fail the DNF5 transaction. Setting <option>fail_on_error</option>
-    only covers a controlled failure to create the pre snapshot: it then
-    sends the JSON <literal>stop</literal> operation, which aborts the
-    transaction regardless of <literal>raise_error</literal>. Configuration
-    errors, action process errors and post snapshot failures are never
-    fatal, so a broken configuration cannot block package management,
-    including removing this package itself.</para>
+    only covers a controlled failure to create or confirm the pre
+    snapshot: it then sends the JSON <literal>stop</literal> operation,
+    which aborts the transaction regardless of
+    <literal>raise_error</literal>. Configuration errors, action process
+    errors and post snapshot failures are never fatal, so a broken
+    configuration cannot block package management, including removing
+    this package itself.</para>
 
-    <para>Snapper is invoked synchronously, without a timeout. A snapshot
-    that takes long because of slow I/O therefore delays the transaction
-    instead of being killed by an arbitrary limit.</para>
+    <para>Snapper is invoked synchronously with a timeout of 150 seconds
+    per invocation, so a wedged snapperd or a lock held by timeline or
+    cleanup cannot hang the package manager indefinitely. Each phase
+    makes at most two invocations, bounding the wait before and after
+    the transaction to about 300 seconds each. If the timeout expires,
+    it is treated as a Snapper failure through the normal error paths:
+    before the transaction it is a controlled pre snapshot failure,
+    governed by <option>fail_on_error</option>, and after the
+    transaction it is only a warning. The timeout stops waiting for the
+    snapper command line client; an operation already running in
+    snapperd may still complete afterwards.</para>
 
-    <para>The pre snapshot is created already marked with
-    <literal>unpaired=yes</literal> userdata, visible in the userdata
-    column of <command>snapper list</command>, and the mark is cleared
-    once the post snapshot has been created successfully. A pre snapshot
-    that still carries the mark therefore never got its post snapshot:
-    DNF5 may have died mid-transaction, for example through a crash, a
-    power outage or being killed, the pre snapshot state may not have
-    been stored, or creating the post snapshot may have failed. Such a
-    snapshot is never deleted, so it remains a valid rollback point to
-    the system as it was before the transaction started, and it is
-    reclaimed by the usual cleanup algorithms. The libdnf5 actions
+    <para>Both snapshots are created unconfirmed and unimportant, with
+    <literal>important=no,unconfirmed=yes</literal> userdata, visible in
+    the userdata column of <command>snapper list</command>; the pre
+    snapshot additionally carries <literal>unpaired=yes</literal>. Only
+    when snapper returns in time does a modify call confirm the
+    snapshot and apply the transaction's important flag, so a snapshot
+    completed late by snapperd after a timeout remains
+    <literal>unconfirmed=yes</literal>: it does not represent the
+    transaction boundary and must not be used for rollback. A confirmed
+    pre snapshot that still carries <literal>unpaired=yes</literal> is
+    a valid rollback point whose pair was never closed: DNF5 may have
+    died mid-transaction, for example through a crash, a power outage
+    or being killed, the pre snapshot state may not have been stored,
+    or creating or confirming the post snapshot may have failed.
+    Snapshots are never deleted by this action and are reclaimed by the
+    usual cleanup algorithms. The libdnf5 actions
     plugin does not report whether the transaction itself succeeded, so
     if the post hook runs after a partially failed transaction, the pair
     is created without indicating the failure.</para>
