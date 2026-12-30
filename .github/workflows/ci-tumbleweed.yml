@@ -41,13 +41,13 @@ jobs:
         make -f Makefile.repo CONFIGURE_EXTRA=--enable-dnf5
 
     - name: Compile
-      run: make -j 2
+      run: make -j"$(nproc)"
 
     - name: Install
       run: make install
 
     - name: Run unit tests
-      run: make -j 2 check VERBOSE=1
+      run: make -j"$(nproc)" check VERBOSE=1
 
     - name: Make package
       run: make package
