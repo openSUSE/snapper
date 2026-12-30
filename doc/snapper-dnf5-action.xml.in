@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<refentry id='snapper-dnf5-action8'>
+
+  <refentryinfo>
+    <date>2026-12-27</date>
+  </refentryinfo>
+
+  <refmeta>
+    <refentrytitle>snapper-dnf5-action</refentrytitle>
+    <manvolnum>8</manvolnum>
+    <refmiscinfo class='date'>2026-12-27</refmiscinfo>
+    <refmiscinfo class='version'>@VERSION@</refmiscinfo>
+    <refmiscinfo class='manual'>Filesystem Snapshot Management</refmiscinfo>
+  </refmeta>
+
+  <refnamediv>
+    <refname>snapper-dnf5-action</refname>
+    <refpurpose>Snapper action for DNF5 transactions</refpurpose>
+  </refnamediv>
+
+  <refsect1 id='description'>
+    <title>DESCRIPTION</title>
+    <para><command>snapper-dnf5-action</command> is an action for the libdnf5
+    actions plugin. It creates Snapper pre and post snapshots around DNF5
+    transactions, including command line, PackageKit, dnf5daemon and offline
+    transactions. Transactions in an alternative install root are
+    skipped. Empty transactions and transactions that only change package
+    installation reasons do not modify files and are skipped as well.</para>
+
+    <para>Transactions matching <option>important_packages</option> are marked
+    with <literal>important=yes</literal>; both incoming and outgoing
+    packages are considered, so removing or obsoleting a critical package
+    counts just like installing one. The actions file sets
+    <literal>raise_error=0</literal>, so action process errors (startup
+    failure, non-zero exit, signal or JSON communication error) are logged and
+    do not fail the DNF5 transaction. Setting <option>fail_on_error</option>
+    only covers a controlled failure to create or confirm the pre
+    snapshot: it then sends the JSON <literal>stop</literal> operation,
+    which aborts the transaction regardless of
+    <literal>raise_error</literal>. Configuration errors, action process
+    errors and post snapshot failures are never fatal, so a broken
+    configuration cannot block package management, including removing
+    this package itself.</para>
+
+    <para>Snapper is invoked synchronously with a timeout of 150 seconds
+    per invocation, so a wedged snapperd or a lock held by timeline or
+    cleanup cannot hang the package manager indefinitely. Each phase
+    makes at most two invocations, bounding the wait before and after
+    the transaction to about 300 seconds each. If the timeout expires,
+    it is treated as a Snapper failure through the normal error paths:
+    before the transaction it is a controlled pre snapshot failure,
+    governed by <option>fail_on_error</option>, and after the
+    transaction it is only a warning. The timeout stops waiting for the
+    snapper command line client; an operation already running in
+    snapperd may still complete afterwards.</para>
+
+    <para>Both snapshots are created unconfirmed and unimportant, with
+    <literal>important=no,unconfirmed=yes</literal> userdata, visible in
+    the userdata column of <command>snapper list</command>; the pre
+    snapshot additionally carries <literal>unpaired=yes</literal>. Only
+    when snapper returns in time does a modify call confirm the
+    snapshot and apply the transaction's important flag, so a snapshot
+    completed late by snapperd after a timeout remains
+    <literal>unconfirmed=yes</literal>: it does not represent the
+    transaction boundary and must not be used for rollback. A confirmed
+    pre snapshot that still carries <literal>unpaired=yes</literal> is
+    a valid rollback point whose pair was never closed: DNF5 may have
+    died mid-transaction, for example through a crash, a power outage
+    or being killed, the pre snapshot state may not have been stored,
+    or creating or confirming the post snapshot may have failed.
+    Snapshots are never deleted by this action and are reclaimed by the
+    usual cleanup algorithms. The libdnf5 actions
+    plugin does not report whether the transaction itself succeeded, so
+    if the post hook runs after a partially failed transaction, the pair
+    is created without indicating the failure.</para>
+  </refsect1>
+
+  <refsect1 id='files'>
+    <title>FILES</title>
+    <variablelist>
+      <varlistentry>
+	<term><filename>@sysconfdir@/snapper/dnf5-action.conf</filename></term>
+	<listitem>
+	  <para>Local configuration file. Keys set here override the factory
+	  configuration per key; keys not set keep their factory values.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><filename>@prefix@/share/snapper/dnf5-action.conf</filename></term>
+	<listitem>
+	  <para>Factory fallback configuration file.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><filename>@prefix@/share/dnf5/libdnf.plugins.conf.d/actions.d/snapper.actions</filename></term>
+	<listitem>
+	  <para>libdnf5 actions definitions for the pre and post transaction
+	  hooks.</para>
+	</listitem>
+      </varlistentry>
+    </variablelist>
+  </refsect1>
+
+  <refsect1 id='environment'>
+    <title>ENVIRONMENT</title>
+    <variablelist>
+      <varlistentry>
+	<term><envar>SNAPPER_DNF5_ACTION_CONFIG</envar></term>
+	<listitem>
+	  <para>Overrides the local configuration file path. It is still merged
+	  per key over the factory configuration.</para>
+	</listitem>
+      </varlistentry>
+    </variablelist>
+  </refsect1>
+
+  <refsect1 id='homepage'>
+    <title>HOMEPAGE</title>
+    <para><ulink url='http://snapper.io/'>http://snapper.io/</ulink></para>
+  </refsect1>
+
+  <refsect1 id='authors'>
+    <title>AUTHORS</title>
+    <para>JMarcosHP <email>jehuherrerap@hotmail.com</email></para>
+  </refsect1>
+
+  <refsect1 id='see_also'>
+    <title>SEE ALSO</title>
+    <para>
+      <citerefentry><refentrytitle>snapper-dnf5-action.conf</refentrytitle><manvolnum>5</manvolnum></citerefentry>,
+      <citerefentry><refentrytitle>snapper</refentrytitle><manvolnum>8</manvolnum></citerefentry>,
+      <citerefentry role="nolink"><refentrytitle>dnf5</refentrytitle><manvolnum>8</manvolnum></citerefentry>
+    </para>
+  </refsect1>
+
+</refentry>

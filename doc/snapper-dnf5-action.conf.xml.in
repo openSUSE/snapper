@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<refentry id='snapper-dnf5-action.conf5'>
+
+  <refentryinfo>
+    <date>2026-12-27</date>
+  </refentryinfo>
+
+  <refmeta>
+    <refentrytitle>snapper-dnf5-action.conf</refentrytitle>
+    <manvolnum>5</manvolnum>
+    <refmiscinfo class='date'>2026-12-27</refmiscinfo>
+    <refmiscinfo class='version'>@VERSION@</refmiscinfo>
+    <refmiscinfo class='manual'>Filesystem Snapshot Management</refmiscinfo>
+  </refmeta>
+
+  <refnamediv>
+    <refname>snapper-dnf5-action.conf</refname>
+    <refpurpose>Configuration file for snapper-dnf5-action</refpurpose>
+  </refnamediv>
+
+  <refsect1 id='description'>
+    <title>DESCRIPTION</title>
+    <para>The factory file
+    <filename>@prefix@/share/snapper/dnf5-action.conf</filename> contains the
+    default configuration for snapper-dnf5-action. The local file
+    <filename>@sysconfdir@/snapper/dnf5-action.conf</filename> overrides it per key:
+    only the keys set locally replace the factory values, so a minimal
+    local file keeps the factory <option>important_packages</option> list.
+    Both files use INI syntax with a single <literal>[main]</literal>
+    section. Lines starting with a number sign or semicolon are comments,
+    and inline comments after a value are supported as well, so values
+    cannot contain number sign or semicolon characters.
+    Unknown sections and keys are ignored and reported as warnings, so a
+    typo does not silently change behavior or block transactions.</para>
+  </refsect1>
+
+  <refsect1 id='options'>
+    <title>OPTIONS</title>
+    <variablelist>
+      <varlistentry>
+	<term><option>enabled</option></term>
+	<listitem>
+	  <para>Boolean to enable or disable automatic snapshots. Default is
+	  true.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>snapper_config</option></term>
+	<listitem>
+	  <para>Name of the Snapper config under
+	  <filename>/etc/snapper/configs/</filename>. Default is root.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>cleanup_algorithm</option></term>
+	<listitem>
+	  <para>Cleanup algorithm passed to snapper create: number, timeline or
+	  empty-pre-post. Leave the value blank to omit the option. Default is
+	  number.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>fail_on_error</option></term>
+	<listitem>
+	  <para>Boolean to stop the DNF5 transaction when creating the pre
+	  snapshot fails in a controlled way, by sending the JSON
+	  <literal>stop</literal> operation. This is the only fatal case:
+	  configuration errors, action process errors covered by
+	  <literal>raise_error=0</literal>, failure to store the pre snapshot
+	  state and post snapshot failures are logged and never stop the
+	  transaction. Default is false.</para>
+	</listitem>
+      </varlistentry>
+      <varlistentry>
+	<term><option>important_packages</option></term>
+	<listitem>
+	  <para>Shell-style glob patterns that mark a snapshot with
+	  <literal>important=yes</literal> when an incoming or outgoing package
+	  name matches. They can
+	  be written as a bracketed comma-separated list or as whitespace or
+	  comma separated values; continuation lines must be indented. An empty
+	  list disables the important flag. The default is a bracketed
+	  list.</para>
+	</listitem>
+      </varlistentry>
+    </variablelist>
+  </refsect1>
+
+  <refsect1 id='environment'>
+    <title>ENVIRONMENT</title>
+    <variablelist>
+      <varlistentry>
+	<term><envar>SNAPPER_DNF5_ACTION_CONFIG</envar></term>
+	<listitem>
+	  <para>Overrides the local configuration file path. It is still merged
+	  per key over the factory configuration.</para>
+	</listitem>
+      </varlistentry>
+    </variablelist>
+  </refsect1>
+
+  <refsect1 id='homepage'>
+    <title>HOMEPAGE</title>
+    <para><ulink url='http://snapper.io/'>http://snapper.io/</ulink></para>
+  </refsect1>
+
+  <refsect1 id='authors'>
+    <title>AUTHORS</title>
+    <para>JMarcosHP <email>jehuherrerap@hotmail.com</email></para>
+  </refsect1>
+
+  <refsect1 id='see_also'>
+    <title>SEE ALSO</title>
+    <para>
+      <citerefentry><refentrytitle>snapper-dnf5-action</refentrytitle><manvolnum>8</manvolnum></citerefentry>,
+      <citerefentry><refentrytitle>snapper</refentrytitle><manvolnum>8</manvolnum></citerefentry>
+    </para>
+  </refsect1>
+
+</refentry>

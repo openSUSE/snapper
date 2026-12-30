@@ -93,6 +93,9 @@ BuildRequires:  xsltproc
 %if 0%{?suse_version}
 BuildRequires:  libzypp(plugin:commit)
 %endif
+%if 0%{?fedora_version} >= 44 || 0%{?suse_version} >= 1699
+BuildRequires:  python3
+%endif
 BuildRequires:  pam-devel
 %if 0%{?fedora_version} || 0%{?rhel_version} || 0%{?centos_version} || 0%{?scientificlinux_version}
 BuildRequires:  json-c-devel
@@ -139,6 +142,9 @@ autoreconf -fvi
 	--docdir="%{_defaultdocdir}/snapper"					\
 	%{?with_coverage:--enable-coverage}					\
 	--with-pam-security="%{pam_security_dir}"				\
+%if 0%{?fedora_version} >= 44 || 0%{?suse_version} >= 1699
+	--enable-dnf5								\
+%endif
 %if ! 0%{?suse_version}
 	--disable-rollback							\
 	--disable-btrfs-quota							\
@@ -398,6 +404,29 @@ done
 for i in zypp-plugin.conf ; do
     test -f /etc/snapper/${i}.rpmsave && mv -v /etc/snapper/${i}.rpmsave /etc/snapper/${i} ||:
 done
+
+%if 0%{?fedora_version} >= 44 || 0%{?suse_version} >= 1699
+%package -n snapper-dnf5-action
+# >= 5.4.0: JSON log/stop operations and multi-directory plugin config
+# discovery are required for the actions file installed under datadir.
+Requires:       libdnf5-plugin-actions >= 5.4.0
+Requires:       python3
+Requires:       snapper = %version
+Summary:        A DNF5 action for calling snapper
+Group:          System/Packages
+BuildArch:      noarch
+
+%description -n snapper-dnf5-action
+This package contains an action for the libdnf5 actions plugin that makes
+filesystem snapshots with snapper during DNF5 transactions.
+
+%files -n snapper-dnf5-action
+%{_datadir}/snapper/dnf5-action.conf
+%{_datadir}/dnf5/libdnf.plugins.conf.d/actions.d/snapper.actions
+%{_prefix}/lib/snapper/snapper-dnf5-action
+%doc %{_mandir}/*/snapper-dnf5-action.8*
+%doc %{_mandir}/*/snapper-dnf5-action.conf.5*
+%endif
 
 %package -n snapper-backup
 Requires:       snapper = %version
