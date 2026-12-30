@@ -44,6 +44,21 @@
     <para>Snapper is invoked synchronously, without a timeout. A snapshot
     that takes long because of slow I/O therefore delays the transaction
     instead of being killed by an arbitrary limit.</para>
+
+    <para>The pre snapshot is created already marked with
+    <literal>unpaired=yes</literal> userdata, visible in the userdata
+    column of <command>snapper list</command>, and the mark is cleared
+    once the post snapshot has been created successfully. A pre snapshot
+    that still carries the mark therefore never got its post snapshot:
+    DNF5 may have died mid-transaction, for example through a crash, a
+    power outage or being killed, the pre snapshot state may not have
+    been stored, or creating the post snapshot may have failed. Such a
+    snapshot is never deleted, so it remains a valid rollback point to
+    the system as it was before the transaction started, and it is
+    reclaimed by the usual cleanup algorithms. The libdnf5 actions
+    plugin does not report whether the transaction itself succeeded, so
+    if the post hook runs after a partially failed transaction, the pair
+    is created without indicating the failure.</para>
   </refsect1>
 
   <refsect1 id='files'>

@@ -327,8 +327,20 @@ class SnapperClientTests(unittest.TestCase):
         self.assertEqual(run.call_args[1]["errors"], "replace")
         self.assertNotIn("timeout", run.call_args[1])
         self.assertIn("-p", args)
-        self.assertIn("important=yes", args)
+        # The pre is created already marked unpaired, in the same
+        # snapper create call; the mark is cleared once the post
+        # snapshot exists.
+        self.assertIn("important=yes,unpaired=yes", args)
         self.assertIn("dnf5 install sl", args)
+
+    def test_create_pre_marks_unpaired_without_important(self):
+        client = action.SnapperClient("/usr/bin/snapper")
+        completed = subprocess.CompletedProcess(
+            args=[], returncode=0, stdout="42\n", stderr=""
+        )
+        with mock.patch.object(action.subprocess, "run", return_value=completed) as run:
+            client.create_pre("root", "number", "dnf5 install sl", False)
+        self.assertIn("important=no,unpaired=yes", run.call_args[0][0])
 
     def test_create_pre_without_number_fails(self):
         client = action.SnapperClient("/usr/bin/snapper")
@@ -357,6 +369,20 @@ class SnapperClientTests(unittest.TestCase):
         self.assertIn("--pre-number", args)
         self.assertIn("42", args)
         self.assertIn("important=yes", args)
+        # The post itself is not marked unpaired.
+        self.assertNotIn("unpaired", " ".join(args))
+
+    def test_clear_unpaired_uses_modify(self):
+        client = action.SnapperClient("/usr/bin/snapper")
+        completed = subprocess.CompletedProcess(args=[], returncode=0, stdout="", stderr="")
+        with mock.patch.object(action.subprocess, "run", return_value=completed) as run:
+            client.clear_unpaired("root", 42)
+        # Snapper merges the userdata over the existing one and an
+        # empty value deletes the key, leaving important untouched.
+        self.assertEqual(
+            run.call_args[0][0],
+            ["/usr/bin/snapper", "-c", "root", "modify", "-u", "unpaired=", "42"],
+        )
 
 
 class DescriptionTests(unittest.TestCase):
@@ -443,9 +469,12 @@ class DescriptionTests(unittest.TestCase):
 
 
 class FakeChannel:
-    def __init__(self, packages=None, package_error=None, variables=None):
+    def __init__(
+        self, packages=None, package_error=None, variables=None, fail_set=None
+    ):
         self.packages = packages or []
         self.package_error = package_error
+        self.fail_set = fail_set
         self.vars = dict(variables or {})
         self.logs = []
         self.stop_message = None
@@ -470,6 +499,8 @@ class FakeChannel:
         return self.vars.get(name)
 
     def set_action_var(self, name, value):
+        if name == self.fail_set:
+            raise action.ChannelError("channel broken")
         self.set_order.append(name)
         if value is None:
             self.vars.pop(name, None)
@@ -481,9 +512,10 @@ class FakeChannel:
 
 
 class FakeClient:
-    def __init__(self, pre_number=42, error=None):
+    def __init__(self, pre_number=42, error=None, clear_error=None):
         self.pre_number = pre_number
         self.error = error
+        self.clear_error = clear_error
         self.calls = []
 
     def create_pre(self, snapper_config, cleanup_algorithm, description, important):
@@ -502,6 +534,11 @@ class FakeClient:
         )
         if self.error:
             raise action.SnapperError(self.error)
+
+    def clear_unpaired(self, snapper_config, pre_number):
+        self.calls.append(("clear_unpaired", snapper_config, pre_number))
+        if self.clear_error:
+            raise action.SnapperError(self.clear_error)
 
 
 class HandlerTests(unittest.TestCase):
@@ -534,6 +571,32 @@ class HandlerTests(unittest.TestCase):
         self.assertEqual(channel.vars[action.VAR_IMPORTANT], "yes")
         # pre_number is the commit marker: stored last.
         self.assertEqual(channel.set_order[-1], action.VAR_PRE_NUMBER)
+
+    def test_pre_state_store_failure_logs_unpaired_pre_number(self):
+        packages = [action.TransactionPackage("I", "sl", "IN")]
+        channel = FakeChannel(packages=packages, fail_set=action.VAR_PRE_NUMBER)
+        client = FakeClient(pre_number=42)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_config(tmp, VALID_CONFIG)
+            with mock.patch.object(
+                action, "read_cmdline", return_value=["/usr/bin/dnf5", "install", "sl"]
+            ):
+                action.handle_pre(channel, client, 1234, config_path=path)
+        # The pre was created already marked unpaired, so no marking
+        # call follows; the transaction is not stopped and the log
+        # names the snapshot left unpaired.
+        self.assertEqual(
+            client.calls,
+            [("pre", "root", "number", "dnf install sl", False)],
+        )
+        self.assertIsNone(channel.stop_message)
+        self.assertNotIn(action.VAR_PRE_NUMBER, channel.vars)
+        self.assertTrue(
+            any(
+                level == "ERROR" and "42" in message and "unpaired" in message
+                for level, message in channel.logs
+            )
+        )
 
     def test_pre_degrades_when_package_query_fails(self):
         channel = FakeChannel(package_error="broken channel")
@@ -629,9 +692,14 @@ class HandlerTests(unittest.TestCase):
         )
         client = FakeClient()
         action.handle_post(channel, client, 1234)
+        # Pairing the pre costs exactly one extra snapper call: the
+        # modify that clears its unpaired mark.
         self.assertEqual(
             client.calls,
-            [("post", "root", "number", "dnf5 install sl", True, 42)],
+            [
+                ("post", "root", "number", "dnf5 install sl", True, 42),
+                ("clear_unpaired", "root", 42),
+            ],
         )
         # Only our namespaced variables are cleared.
         self.assertEqual(channel.vars, {"other_action_var": "keep me"})
@@ -683,9 +751,45 @@ class HandlerTests(unittest.TestCase):
         client = FakeClient(error="snapper locked")
         action.handle_post(channel, client, 1234)
         self.assertIsNone(channel.stop_message)
-        self.assertTrue(any(level == "WARNING" for level, _ in channel.logs))
+        # The unpaired mark from creation stays on the pre, so no
+        # marking or clearing call follows; the log names it.
+        self.assertEqual(
+            client.calls,
+            [("post", "root", "", "dnf5 install sl", False, 42)],
+        )
+        self.assertTrue(
+            any(
+                level == "WARNING" and "42" in message and "unpaired" in message
+                for level, message in channel.logs
+            )
+        )
         self.assertEqual(channel.vars, {})
 
+    def test_post_clear_unpaired_failure_warns_and_never_stops(self):
+        channel = FakeChannel(
+            variables={
+                action.VAR_PRE_NUMBER: "42",
+                action.VAR_SNAPPER_CONFIG: "root",
+                action.VAR_CLEANUP_ALGORITHM: "",
+                action.VAR_DESCRIPTION: "dnf5 install sl",
+                action.VAR_IMPORTANT: "no",
+            }
+        )
+        client = FakeClient(clear_error="snapper locked")
+        action.handle_post(channel, client, 1234)
+        # The pair was created; only clearing the mark failed, which is
+        # logged with the pre number and never stops the transaction.
+        self.assertIsNone(channel.stop_message)
+        self.assertEqual(
+            [call[0] for call in client.calls], ["post", "clear_unpaired"]
+        )
+        self.assertTrue(
+            any(
+                level == "WARNING" and "42" in message and "unpaired" in message
+                for level, message in channel.logs
+            )
+        )
+        self.assertEqual(channel.vars, {})
 
 if __name__ == "__main__":
     unittest.main()

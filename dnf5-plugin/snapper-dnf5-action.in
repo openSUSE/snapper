@@ -15,6 +15,19 @@ non-fatal, fail_on_error requests stop only for a controlled pre snapshot
 creation failure, and post never fails. Snapper is invoked synchronously
 without a timeout, so a slow snapshot delays the transaction instead of
 being killed by an arbitrary limit.
+
+The pre snapshot is created already marked with unpaired=yes userdata,
+visible in the userdata column of "snapper list", and the mark is cleared
+once the post snapshot has been created successfully. A pre snapshot that
+still carries the mark therefore never got its post: DNF5 may have died
+mid-transaction (crash, power outage, killed process), storing the pre
+state may have failed, or creating the post snapshot may have failed. It is
+never deleted, so it remains a valid rollback point to the system as it
+was before the transaction started. One limitation remains: the libdnf5
+actions plugin does not report the transaction result and exposes no
+post_transaction_cleanup callback, so this action cannot tell whether the
+transaction itself failed; if post_transaction runs after a partially
+failed transaction, the pair is created without indicating the failure.
 """
 
 import configparser
@@ -48,6 +61,13 @@ MANAGED_VARS = (
     VAR_DESCRIPTION,
     VAR_IMPORTANT,
 )
+# The pre snapshot is created with this userdata mark, in the same
+# snapper create call, and the mark is cleared after the post snapshot
+# is created. Marking up front is the only way to cover a DNF5 death
+# mid-transaction (crash, power outage, kill), where nothing runs
+# afterwards to mark the pre; the price is one extra snapper modify
+# call per successful transaction to clear the mark.
+UNPAIRED_USERDATA = "unpaired=yes"
 SNAPPER_CONFIG_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 CLEANUP_ALGORITHMS = ("", "number", "timeline", "empty-pre-post")
 KNOWN_CONFIG_KEYS = frozenset(
@@ -394,7 +414,8 @@ class SnapperClient:
         args += [
             "-p",
             "-u",
-            "important=%s" % ("yes" if important else "no"),
+            "important=%s,%s"
+            % ("yes" if important else "no", UNPAIRED_USERDATA),
             "-d",
             description,
         ]
@@ -421,6 +442,24 @@ class SnapperClient:
             description,
         ]
         self._run(args)
+
+    def clear_unpaired(self, snapper_config, pre_number):
+        """Clear the unpaired mark from a pre snapshot that got its post.
+
+        Snapper merges the given userdata over the existing one and an
+        empty value deletes the key, so this removes only unpaired and
+        leaves important and any other userdata untouched.
+        """
+        self._run(
+            [
+                "-c",
+                snapper_config,
+                "modify",
+                "-u",
+                "unpaired=",
+                str(pre_number),
+            ]
+        )
 
 
 def read_cmdline(pid):
@@ -530,6 +569,23 @@ def request_stop(channel, message):
         channel.log("ERROR", "cannot request transaction stop: %s" % exc)
 
 
+def clear_unpaired_mark(channel, client, snapper_config, pre_number):
+    """Best-effort removal of the unpaired mark after pairing the pre.
+
+    Never raises: if clearing fails, the pair stays created and the pre
+    keeps a stale mark, which is logged with its number. The stale mark
+    is cosmetic; failing the transaction over it would not be.
+    """
+    try:
+        client.clear_unpaired(snapper_config, pre_number)
+    except Exception as exc:
+        channel.log(
+            "WARNING",
+            "cannot clear unpaired mark on pre snapshot %s: %s"
+            % (pre_number, exc),
+        )
+
+
 def handle_pre(channel, client, pid, config_path=None):
     """Create the pre snapshot and store state for post.
 
@@ -613,7 +669,14 @@ def handle_pre(channel, client, pid, config_path=None):
         channel.set_action_var(VAR_IMPORTANT, "yes" if important else "no")
         channel.set_action_var(VAR_PRE_NUMBER, pre_number)
     except ChannelError as exc:
-        channel.log("ERROR", "cannot store pre snapshot state: %s" % exc)
+        # Post will not pair this pre because pre_number was never
+        # stored. The unpaired mark from creation stays on it, and the
+        # pre itself stays as the rollback point for the transaction.
+        channel.log(
+            "ERROR",
+            "cannot store pre snapshot state, pre snapshot %d left "
+            "unpaired: %s" % (pre_number, exc),
+        )
 
 
 def handle_post(channel, client, pid):
@@ -648,10 +711,23 @@ def handle_post(channel, client, pid):
             raise ValueError("invalid important flag %r" % important_raw)
         important = important_raw == "yes"
     except ChannelError as exc:
-        channel.log("WARNING", "cannot read pre snapshot state: %s" % exc)
+        channel.log(
+            "WARNING",
+            "cannot read pre snapshot state, pre snapshot %s left "
+            "unpaired: %s" % (pre_raw, exc),
+        )
         return
     except ValueError as exc:
-        channel.log("WARNING", "ignoring invalid pre snapshot state: %s" % exc)
+        if pre_raw.isdigit() and int(pre_raw) > 0:
+            channel.log(
+                "WARNING",
+                "ignoring invalid pre snapshot state, pre snapshot %s "
+                "left unpaired: %s" % (pre_raw, exc),
+            )
+        else:
+            channel.log(
+                "WARNING", "ignoring invalid pre snapshot state: %s" % exc
+            )
         try:
             channel.clear_action_vars()
         except ChannelError as clear_exc:
@@ -667,7 +743,16 @@ def handle_post(channel, client, pid):
             int(pre_raw),
         )
     except Exception as exc:
-        channel.log("WARNING", "post snapshot failed: %s" % exc)
+        # The unpaired mark from creation stays on the pre; never
+        # delete it, it is still the rollback point for this
+        # transaction.
+        channel.log(
+            "WARNING",
+            "post snapshot failed, pre snapshot %s left unpaired: %s"
+            % (pre_raw, exc),
+        )
+    else:
+        clear_unpaired_mark(channel, client, snapper_config, int(pre_raw))
     finally:
         # Clear variables even after errors so the next pre starts clean.
         try:
