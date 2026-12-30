@@ -673,9 +673,10 @@ namespace snapper
 	const SDir& dir1;
 	const SDir& dir2;
 
-	void process(cmpdirs_cb_t cb);
+	bool process(cmpdirs_cb_t cb);
 
 	tree_node files;
+	bool needs_generic_cmp = false;
 
 	void created(const string& name);
 	void deleted(const string& name);
@@ -912,52 +913,6 @@ namespace snapper
     }
 
 
-    void
-    merge(StreamProcessor* processor, tree_node* tmp, const string& from, const string& to,
-	  const string& prefix = "")
-    {
-	for (tree_node::iterator it = tmp->children.begin(); it != tmp->children.end(); ++it)
-	{
-	    if (prefix.empty())
-	    {
-		string x = to + "/" + it->first;
-
-		tree_node* node = processor->files.find(x);
-		if (!node)
-		{
-		    node = processor->files.insert(x);
-		    node->status = it->second.status;
-		}
-		else
-		{
-		    node->status &= ~(CREATED | DELETED);
-		    node->status |= CONTENT | PERMISSIONS | OWNER | GROUP | XATTRS | ACL;
-		}
-
-		merge(processor, &it->second, from, to, x);
-	    }
-	    else
-	    {
-		string x = to + "/" + prefix + "/" + it->first;
-
-		tree_node* node = processor->files.find(x);
-		if (!node)
-		{
-		    node = processor->files.insert(x);
-		    node->status = it->second.status;
-		}
-		else
-		{
-		    node->status &= ~(CREATED | DELETED);
-		    node->status |= CONTENT | PERMISSIONS | OWNER | GROUP | XATTRS | ACL;
-		}
-
-		merge(processor, &it->second, from, to, x);
-	    }
-	}
-    }
-
-
     int
     process_rename(const char* _from, const char* _to, void* user)
     {
@@ -966,11 +921,23 @@ namespace snapper
 
 	StreamProcessor* processor = (StreamProcessor*) user;
 
+	if (processor->needs_generic_cmp)
+	    return 0;
+
 #ifdef DEBUG_PROCESS
 	y2deb("rename from:'" << from << "' to:'" << to << "'");
 #endif
 
 	tree_node* it1 = processor->files.find(from);
+	if (it1 && !it1->children.empty())
+	{
+	    // Descendant changes may belong to the old snapshot path even when
+	    // the stream moves the directory to a temporary name. Finish
+	    // reading the stream, then compare the snapshot trees directly.
+	    processor->needs_generic_cmp = true;
+	    return 0;
+	}
+
 	if (!it1)
 	{
 	    processor->deleted(from);
@@ -1002,13 +969,8 @@ namespace snapper
 	    }
 	    else
 	    {
-		tree_node tmp;
-		swap(it1->children, tmp.children);
-
 		processor->deleted(from);
 		processor->created(to);
-
-		merge(processor, &tmp, from, to);
 	    }
 	}
 
@@ -1333,7 +1295,7 @@ namespace snapper
     }
 
 
-    void
+    bool
     StreamProcessor::process(cmpdirs_cb_t cb)
     {
 	y2mil("dir1:'" << dir1.fullname() << "' dir2:'" << dir2.fullname() << "'");
@@ -1357,8 +1319,12 @@ namespace snapper
 
 	do_send(parent_root_id, clone_sources);
 
+	if (needs_generic_cmp)
+	    return false;
+
 	files.check(&*this);
 	files.result(cb);
+	return true;
     }
 
 
@@ -1377,24 +1343,25 @@ namespace snapper
 
 		StreamProcessor processor(subvolume, dir1, dir2);
 
-		processor.process(cb);
-
-		y2mil("stopwatch " << stopwatch << " for comparing directories");
+		if (processor.process(cb))
+		{
+		    y2mil("stopwatch " << stopwatch << " for comparing directories");
+		    return;
+		}
 	    }
 	    catch (const Exception& e)
 	    {
 		y2err("special btrfs cmpDirs failed, " << e.what());
-		y2mil("cmpDirs fallback");
-
-		snapper::cmpDirs(dir1, dir2, cb);
 	    }
+
+	    y2mil("cmpDirs fallback");
 	}
 	else
 	{
 	    y2mil("generic cmpDirs");
-
-	    snapper::cmpDirs(dir1, dir2, cb);
 	}
+
+	snapper::cmpDirs(dir1, dir2, cb);
     }
 
 
