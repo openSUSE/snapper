@@ -268,9 +268,16 @@ namespace snapper
     Btrfs::openInfosDir() const
     {
 	SDir subvolume_dir = openSubvolumeDir();
-	SDir infos_dir(subvolume_dir, SNAPSHOTS_NAME);
 
 	struct stat stat;
+	if (fstatat(subvolume_dir.fd(), SNAPSHOTS_NAME, &stat, AT_SYMLINK_NOFOLLOW) != 0 && errno == ENOENT)
+	{
+	    y2mil(".snapshots does not exist, recreating subvolume");
+	    createConfig();
+	}
+
+	SDir infos_dir(subvolume_dir, SNAPSHOTS_NAME);
+
 	if (infos_dir.stat(&stat) != 0)
 	{
 	    SN_THROW(IOErrorException("stat on info directory failed"));
